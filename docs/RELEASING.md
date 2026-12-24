@@ -29,8 +29,7 @@ doesn't warn about them. `master.ps1` says at the start whether the build will b
    or breaking changes.
 2. **Write the release notes.** In [CHANGELOG.md](../CHANGELOG.md), rename `## [Unreleased]` to
    `## [1.4.1] - YYYY-MM-DD`, or add that section. Its text becomes the GitHub release notes and is what users see
-   in the *Update* dialog. Then update **Release notes** in [README.md](../README.md): put a short summary of the
-   new version at the top, and move the previous one into the *Earlier versions* table.
+   in the *Update* dialog.
 3. **Run the master script:**
    ```powershell
    .\master.ps1 -Version 1.4.1 -Publish      # add -Draft to review the release on github.com first

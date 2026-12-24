@@ -1,25 +1,24 @@
 <a class="btn btn-primary btn-large install-main" href="{{exe_url}}" data-latest-exe data-direct>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
   Download for Windows</a>
-<p class="install-sub">Free and open source · No account needed · <span data-latest-label>Version {{latest_version}}</span></p>
+<p class="install-sub"><span data-latest-label>Version {{latest_version}}</span>. Free, and no account needed.</p>
 <div class="after-download">
-  <p class="after-title">Then install it</p>
   <ol class="install-steps">
-    <li><span class="n">1</span><p>Open <b data-latest-name>{{exe_name}}</b> from your Downloads.</p></li>
-    <li><span class="n">2</span><p>If Windows says <b>"Windows protected your PC"</b>, click <b>More info</b>, then <b>Run anyway</b>.
-      <span class="why">JBrowser is new, so Windows doesn't recognise it yet.</span></p></li>
-    <li><span class="n">3</span><p>Follow the installer. JBrowser opens when it's done.</p></li>
+    <li>Open <b data-latest-name>{{exe_name}}</b> from your Downloads.</li>
+    <li>If Windows says <b>“Windows protected your PC”</b>, choose <b>More info</b>, then <b>Run anyway</b>.
+      <span class="why">JBrowser is new, so Windows doesn't know it yet.</span></li>
+    <li>Follow the installer. JBrowser opens when it's done.</li>
   </ol>
 </div>
 <details class="install-alt">
-  <summary>Or install with one command (no Windows warning)</summary>
-  <ol class="install-steps compact">
-    <li><span class="n">1</span><p>Open <b>PowerShell</b>: press the Windows key, type <b>PowerShell</b>, press Enter.</p></li>
-    <li><span class="n">2</span><p>Paste this line and press Enter:</p></li>
+  <summary>Install with one command instead</summary>
+  <ol class="install-steps">
+    <li>Press the Windows key, type <b>PowerShell</b> and press Enter.</li>
+    <li>Paste this line and press Enter:</li>
   </ol>
   <div class="code-copy install-cmd"><code>irm https://raw.githubusercontent.com/{{repo}}/main/install.ps1 | iex</code>
     <button type="button" class="copy" data-copy="irm https://raw.githubusercontent.com/{{repo}}/main/install.ps1 | iex">Copy</button></div>
-  <p class="install-note">It downloads JBrowser from our <a href="{{repo_url}}/releases/latest">GitHub releases</a>, checks
-    the file's fingerprint and opens the same installer. <a href="{{repo_url}}/blob/main/install.ps1">Read the script</a>.</p>
+  <p class="install-note">It gets the installer from our <a href="{{repo_url}}/releases/latest">GitHub releases</a>, checks its
+    fingerprint and opens it, without the Windows warning. <a href="{{repo_url}}/blob/main/install.ps1">Read the script</a>.</p>
 </details>
 <p class="install-notwin" hidden>JBrowser is for Windows 10 and 11. Open this page on your Windows PC to install it.</p>

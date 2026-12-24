@@ -1,13 +1,15 @@
 """Vector icons rendered from the Windows 11 "Segoe Fluent Icons" font (MDL2 fallback),
-plus the procedurally drawn JBrowser logo. No image assets are required at runtime."""
+plus the JBrowser logo (assets/jbrowser.png and jbrowser-small.png)."""
 from __future__ import annotations
 
 import os
 import tempfile
+from functools import lru_cache
 
-from PyQt6.QtCore import QPointF, QRect, QRectF, QSize, Qt
-from PyQt6.QtGui import (QBrush, QColor, QFont, QFontDatabase, QIcon, QIconEngine, QImage, QLinearGradient,
-                         QPainter, QPainterPath, QPen, QPixmap)
+from PyQt6.QtCore import QRect, QRectF, QSize, Qt
+from PyQt6.QtGui import QColor, QFont, QFontDatabase, QIcon, QIconEngine, QImage, QPainter, QPen, QPixmap
+
+from jbrowser.paths import resource_path
 
 GLYPHS = {
     "back": "", "forward": "", "refresh": "", "stop": "", "cancel": "",
@@ -152,47 +154,23 @@ def glyph_png(name: str, color: QColor, size: int = 16) -> str:
 
 
 # ------------------------------------------------------------------------------ logo
-def paint_logo(p: QPainter, rect: QRectF) -> None:
-    """JBrowser mark: a gradient squircle with three offset 'cards' on a horizontal canvas."""
-    p.save()
-    p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    r = QRectF(rect)
-    radius = r.width() * 0.26
-    grad = QLinearGradient(r.topLeft(), r.bottomRight())
-    grad.setColorAt(0.0, QColor("#5b8cff"))
-    grad.setColorAt(0.55, QColor("#8a5cff"))
-    grad.setColorAt(1.0, QColor("#ff5c9d"))
-    path = QPainterPath()
-    path.addRoundedRect(r, radius, radius)
-    p.fillPath(path, QBrush(grad))
-    # glossy top highlight
-    hi = QLinearGradient(r.topLeft(), QPointF(r.left(), r.center().y()))
-    hi.setColorAt(0, QColor(255, 255, 255, 70))
-    hi.setColorAt(1, QColor(255, 255, 255, 0))
-    p.fillPath(path, QBrush(hi))
-    # three cards on a canvas
-    w, h = r.width(), r.height()
-    card_h = h * 0.46
-    top = r.top() + h * 0.27
-    specs = [(0.14, 0.22, 110), (0.40, 0.30, 255), (0.74, 0.14, 110)]
-    for x_frac, w_frac, alpha in specs:
-        cr = QRectF(r.left() + w * x_frac, top, w * w_frac, card_h)
-        cp = QPainterPath()
-        cp.addRoundedRect(cr, w * 0.035, w * 0.035)
-        p.fillPath(cp, QColor(255, 255, 255, alpha))
-    # "J" glyph on the centre card
-    font = QFont("Segoe UI Variable Display")
-    font.setBold(True)
-    font.setPixelSize(max(1, int(card_h * 0.72)))
-    p.setFont(font)
-    p.setPen(QPen(QColor("#6a5cff")))
-    p.drawText(QRectF(r.left() + w * 0.40, top, w * 0.30, card_h), Qt.AlignmentFlag.AlignCenter, "J")
-    # canvas baseline
-    p.setPen(QPen(QColor(255, 255, 255, 150), max(1.0, w * 0.025), Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-    y = top + card_h + h * 0.09
-    p.drawLine(QPointF(r.left() + w * 0.2, y), QPointF(r.right() - w * 0.2, y))
-    p.restore()
+@lru_cache(maxsize=48)
+def _logo_image(px: int) -> QImage:
+    """The mark at ``px`` pixels. Below 40 px it's a simpler drawing with a wider J, made to be small."""
+    source = QImage(resource_path("assets", "jbrowser.png" if px >= 40 else "jbrowser-small.png"))
+    return source.scaled(px, px, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
 
+
+def paint_logo(p: QPainter, rect: QRectF) -> None:
+    """JBrowser's mark: two pages of frosted glass side by side, with the J as the gap between them."""
+    screen = p.deviceTransform().mapRect(QRectF(rect))      # in real pixels: display scaling and animations included
+    px = max(8, round(max(screen.width(), screen.height())))
+    if px > 64:                                             # an animated size shouldn't fill the cache
+        px = min(512, (px + 31) // 32 * 32)
+    p.save()
+    p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+    p.drawImage(QRectF(rect), _logo_image(px))
+    p.restore()
 
 def logo_pixmap(size: int) -> QPixmap:
     pm = QPixmap(size, size)

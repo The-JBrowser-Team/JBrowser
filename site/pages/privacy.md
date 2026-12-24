@@ -1,6 +1,5 @@
 ---
 title: Privacy policy
-kicker: Project
 lead: JBrowser collects nothing about you. Here is every connection it makes by itself, and how to turn each off.
 description: What JBrowser sends over the network by itself, to whom, and how to switch it off.
 ---

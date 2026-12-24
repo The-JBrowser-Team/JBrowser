@@ -17,10 +17,10 @@ which can create `.venv` from any Python 3.14+.
 | `sign.ps1` | Code-signs `JBrowser.exe`, Setup and the uninstaller when a certificate is configured (`JBROWSER_SIGN_*` variables, see [docs/SIGNING.md](../docs/SIGNING.md)); does nothing otherwise. The build scripts call it. | `.\tools\sign.ps1 -Status` |
 | `release.ps1` | Tags, pushes and publishes the GitHub release that installed copies update to | `.\tools\release.ps1` · `-Draft` · `-SkipBuild` |
 | `common.ps1` | Shared by the build and release scripts: paths, and where build output goes (outside OneDrive, see below) | dot-sourced, not run directly |
-| `make_icon.py` | Renders the vector logo into `assets\jbrowser.ico` and `jbrowser.png` | runs during every build |
+| `make_icon.py` | Makes `assets\jbrowser.ico` from the logo's pictures | runs during every build |
 | `convert_sounds.py` | Converts an MP3 into the WAV format used for UI sounds, and prints its loudness envelope | `python tools\convert_sounds.py in.mp3 assets\sounds\x.wav` |
-| `site_screenshots.py` | Photographs the real app in front of a gradient (the canvas, Gallery, Lazy Toolbar, privacy panel, every colour tint, light mode, incognito, the welcome) and converts the pictures for the website. About two and a half minutes; hands off the mouse meanwhile. | `.\.venv\Scripts\python.exe tools\site_screenshots.py` |
-| `build_site.py` | Builds the website (home page, download page, changelog and the versioned developer docs) from `site/`, `CHANGELOG.md` and every release tag. Needs `requirements-site.txt`. | `python tools\build_site.py --serve` · `--offline` · `--out DIR` |
+| `site_screenshots.py` | Photographs the real app for the home page (cards side by side, stacked and in thirds, the Lazy Toolbar, the Gallery, reading mode, light, incognito). About a minute and a half; hands off the mouse meanwhile. | `.\.venv\Scripts\python.exe tools\site_screenshots.py` |
+| `build_site.py` | Builds the website (home page, download page, changelog and the versioned developer docs) from `site/`, `CHANGELOG.md` and every release tag. Needs `requirements-site.txt`. | `python tools\build_site.py --serve` · `--quick` · `--offline` · `--out DIR` |
 | `indexnow.py` | After each website deploy on the custom domain, tells Bing and other IndexNow search engines about every page in the sitemap (run by `pages.yml`) | `python tools\indexnow.py https://jbrowser.app/sitemap.xml` |
 | `version_info.txt` | The exe's version resource (generated: don't edit by hand) | written by `version.py --sync` |
 

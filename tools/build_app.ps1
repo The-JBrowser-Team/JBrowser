@@ -59,6 +59,7 @@ if ($OneFile) {
     & $Py -m PyInstaller main.py --noconfirm --clean --onefile --windowed @outputs --specpath $WorkDir `
         --name JBrowser --icon "$Root\assets\jbrowser.ico" --version-file "$Root\tools\version_info.txt" `
         --add-data "$Root\assets\jbrowser.ico;assets" --add-data "$Root\assets\jbrowser.png;assets" `
+        --add-data "$Root\assets\jbrowser-small.png;assets" `
         --add-data "$Root\assets\sounds\intro.wav;assets\sounds" --add-data "$Root\assets\sounds\click.wav;assets\sounds" `
         --collect-submodules jbrowser `
         --hidden-import PyQt6.QtWebChannel --hidden-import PyQt6.QtPrintSupport `

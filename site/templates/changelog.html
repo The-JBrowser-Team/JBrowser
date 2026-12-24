@@ -8,16 +8,31 @@
 {% include _topbar.html %}
 <main id="main" class="wrap page">
   <header class="page-head">
-    <p class="kicker">Changelog</p>
-    <h1>Every change, release by release</h1>
-    <div class="page-intro">{{intro}}</div>
-    <p class="page-links"><a href="{{repo_url}}/blob/main/CHANGELOG.md">CHANGELOG.md on GitHub</a> · <a href="{{repo_url}}/releases">All releases</a> · <a href="{{repo_url}}/releases.atom">Releases feed (Atom)</a></p>
+    <h1>Changelog</h1>
+    <p class="page-links"><a href="{{repo_url}}/blob/main/CHANGELOG.md">CHANGELOG.md on GitHub</a>, <a href="{{repo_url}}/releases">all releases</a>, <a href="{{repo_url}}/releases.atom">feed</a></p>
   </header>
   <div class="changelog-grid">
-    <nav class="release-nav" aria-label="Releases"><p>Versions</p><ul>{{release_nav}}</ul></nav>
+    <nav class="release-nav" aria-label="Releases"><ul>{{release_nav}}</ul></nav>
     <div class="releases">{{releases}}</div>
   </div>
 </main>
 {% include _footer.html %}
+<script>
+  /* The list on the left follows the page. */
+  (function () {
+    var items = {}, nav = document.querySelector(".release-nav");
+    nav.querySelectorAll("a").forEach(function (a) { items[a.hash.slice(1)] = a.parentNode; });
+    var seen = {}, sections = Array.prototype.slice.call(document.querySelectorAll(".release"));
+    var io = new IntersectionObserver(function (list) {
+      list.forEach(function (e) { seen[e.target.id] = e.isIntersecting; });
+      var top = sections.filter(function (s) { return seen[s.id]; })[0];
+      if (!top) return;
+      Object.keys(items).forEach(function (id) { items[id].classList.toggle("on", id === top.id); });
+      var li = items[top.id];
+      if (li) nav.scrollTo({ top: li.offsetTop - nav.clientHeight / 2 });
+    }, { rootMargin: "-90px 0px -50% 0px" });
+    sections.forEach(function (s) { io.observe(s); });
+  })();
+</script>
 </body>
 </html>

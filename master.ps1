@@ -17,8 +17,8 @@
          "Install the latest zip" command installs it. If this version is already released, its
          files are replaced by the new build instead.
 
-    Before publishing a new version, describe it under "## [X.Y.Z]" in CHANGELOG.md and in the
-    README's "Release notes" (see docs/RELEASING.md).
+    Before publishing a new version, describe it under "## [X.Y.Z]" in CHANGELOG.md
+    (see docs/RELEASING.md).
 
 .EXAMPLE
     .\master.ps1                              # build and package the current version
@@ -68,7 +68,7 @@ if ($LASTEXITCODE -ne 0) { Write-Warning "Keeping the recorded Chrome version (t
 if ($Publish) {
     $changelog = Get-Content CHANGELOG.md -Raw -Encoding utf8
     if ($changelog -notmatch "(?m)^## \[$([regex]::Escape($ver))\]") {
-        throw "CHANGELOG.md has no '## [$ver]' section. Describe the release there (and in the README's Release notes), then run again."
+        throw "CHANGELOG.md has no '## [$ver]' section. Describe the release there, then run again."
     }
 }
 

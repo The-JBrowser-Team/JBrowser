@@ -15,31 +15,41 @@ This website (home page, download page, changelog and these docs) is generated f
 ```
 
 `--serve` starts a local server at `http://localhost:8000/` after building (`--serve 8123` picks another port).
+`--quick` builds only the newest release's documentation, in a few seconds, for working on the pages.
 `--offline` skips the GitHub API, which the builder otherwise asks for release sizes and dates. `_site\` is ignored
 by git.
 
 ## Screenshots
 
-The home page uses real screenshots of the app, in `site/static/img/shots/`. Refresh them after a visible change:
+The home page's pictures are real screenshots, in `site/static/img/shots/`. Refresh them after a visible change:
 
 ```powershell
 .\.venv\Scripts\python.exe tools\site_screenshots.py
 ```
 
 [tools/site_screenshots.py](source:tools/site_screenshots.py) runs JBrowser from source with a throw-away profile,
-downloads the filter lists if needed, opens a few real sites, puts a full-screen gradient behind a 1600 × 1000 window
-and captures it from the screen<!-- if >= 2.0.3 -->. The same gradient is JBrowser's wallpaper for the run (`JBROWSER_WALLPAPER`), so the Frosted look is made from it and never from the PC's own wallpaper<!-- else -->, so Acrylic shows the gradient through the glass<!-- endif -->. It shoots the canvas, the Gallery,
-the Lazy Toolbar, a split view, the site information panel, all ten colour tints (over a neutral backdrop), light
-mode, an incognito space and the welcome, then writes WebP files at 1280 px, 1920 px and full size, plus
-`og-image.jpg` for link previews. It takes about two and a half minutes; leave the mouse and keyboard alone while it
-runs, because the window is kept in front of everything.
+opens a few real sites in a 1600 × 1000 window and captures that window from the screen. JBrowser gets a plain
+wallpaper for the run (`JBROWSER_WALLPAPER`), so the Frosted look never shows the PC's own. The pictures are written
+as WebP at 640, 1180 and 1771 px; `SHOTS` in `tools/build_site.py` lists them with their captions. It takes about a
+minute and a half; leave the mouse and keyboard alone while it runs, because the window is kept in front.
 
+## The look
+
+One material: frosted glass, lit from above, in plain CSS. `site.css` defines its two pieces as variables. A raised
+piece (`--raised`, `--lifted`, `--thick`) has a light top edge, a dark lower edge and a short shadow; a hollow
+(`--sunk`, with `--groove` as its colour) has them the other way round. Depth comes from these edges, not from
+gradients. Headings use M+ 1p Heavy, cut down to the letters the site needs (7 KB); text uses the system font.
+
+The home page has a working model of JBrowser (`home.html`, `home.js`): cards that can be resized, dragged and
+stacked, spaces, the Gallery, and a Lazy Toolbar that searches this site. Each `<article class="card">` in
+`home.html` is one card; add another and it appears in the model. The glass J beside the headline is a sheet of 16
+pictures (`turn.webp`), 4° apart; the script shows the one that faces the pointer.
 ## Where things live
 
 | Path | What |
 |---|---|
 | `site/templates/` | HTML templates: `home.html`, `changelog.html`, `download.html`, `docs.html`, `404.html` and shared parts (`_head.html`, `_topbar.html`, `_footer.html`) with `{{ value }}` placeholders and `{% include %}` |
-| `site/static/` | CSS, JavaScript and images, copied as they are; `img/shots/` holds the screenshots |
+| `site/static/` | CSS, JavaScript, the heading font and images, copied as they are; `img/shots/` holds the screenshots |
 | `site/docs/` | the documentation pages in Markdown, and `nav.json` (the navigation order) |
 | `CHANGELOG.md` | the changelog page, one section per release |
 | `.github/workflows/pages.yml` | builds and deploys the site |

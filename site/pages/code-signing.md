@@ -1,6 +1,5 @@
 ---
 title: Code signing policy
-kicker: Project
 lead: How JBrowser's programs are signed, who can change the code and who approves each release.
 description: JBrowser's code signing policy: what is signed, how builds are made, team roles and privacy.
 ---

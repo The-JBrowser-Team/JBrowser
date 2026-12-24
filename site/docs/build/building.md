@@ -42,7 +42,7 @@ The PowerShell scripts share [tools/common.ps1](source:tools/common.ps1): `$Root
 <!-- if >= 1.4.1 -->
 3. It clears the previous build, so files from an earlier build can never end up in an installer.
 <!-- endif -->
-4. `tools\make_icon.py` renders `assets\jbrowser.ico` from the vector logo, and `tools\version.py --sync` writes the
+4. `tools\make_icon.py` makes `assets\jbrowser.ico` from the logo's pictures, and `tools\version.py --sync` writes the
    exe's version resource (`tools\version_info.txt`).
 5. PyInstaller builds with [JBrowser.spec](source:JBrowser.spec).
 <!-- if >= 1.5.1 -->

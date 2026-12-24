@@ -40,7 +40,7 @@ The rule lives in [tools/common.ps1](../tools/common.ps1), which all the build s
 Steps:
 1. `tools\update_deps.py`: update the packages and verify imports and lint (skip with `-SkipDeps`).
 2. Refuse to continue if JBrowser is running from `dist\`, because the open files would break the build half-way.
-3. `tools\make_icon.py` renders the icon, and `tools\version.py --sync` writes the exe's version resource.
+3. `tools\make_icon.py` makes the icon, and `tools\version.py --sync` writes the exe's version resource.
 4. PyInstaller builds with [JBrowser.spec](../JBrowser.spec).
 
 The spec's choices, and the equivalent command-line flags:

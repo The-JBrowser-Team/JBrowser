@@ -1,7 +1,7 @@
 ---
 title: JBrowser Source Docs
 nav_title: Overview
-description: Developer documentation for JBrowser, the spatial, privacy-focused web browser for Windows 11.
+description: Developer documentation for JBrowser, a web browser for Windows.
 ---
 
 This is the documentation for people who work on JBrowser's code: how it is put together, why it works the way it

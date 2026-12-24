@@ -104,7 +104,7 @@
     document.querySelectorAll("[data-latest-version]").forEach(function (e) { e.textContent = info.version; });
     document.querySelectorAll("[data-latest-name]").forEach(function (e) { e.textContent = info.name; });
     document.querySelectorAll("[data-latest-label]").forEach(function (e) {
-      e.textContent = "Version " + info.version + (info.size ? " · " + Math.round(info.size / 1048576) + " MB" : "");
+      e.textContent = "Version " + info.version + (info.size ? ", " + Math.round(info.size / 1048576) + " MB" : "");
     });
     return info;
   }

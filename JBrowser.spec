@@ -17,6 +17,7 @@ a = Analysis(
     pathex=[],
     binaries=[],
     datas=[("assets/jbrowser.ico", "assets"), ("assets/jbrowser.png", "assets"),
+           ("assets/jbrowser-small.png", "assets"),
            ("assets/sounds/intro.wav", "assets/sounds"), ("assets/sounds/click.wav", "assets/sounds"),
            # Reading mode: Mozilla Readability (Apache-2.0), loaded by jbrowser/engine/reader.py
            ("jbrowser/engine/vendor/readability/Readability.js", "jbrowser/engine/vendor/readability"),

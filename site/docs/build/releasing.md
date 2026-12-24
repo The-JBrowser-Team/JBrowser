@@ -49,16 +49,14 @@ changes.
    `## [X.Y.Z] - YYYY-MM-DD`, or add that section. Its text becomes the GitHub release notes, the text of the in-app
    *Update* dialog and the [changelog page](../../../changelog/index.html) of this website. Write it for users.
 <!-- if >= 1.4.1 -->
-2. **Update the README.** Put a short summary at the top of *Release notes* and move the previous version into the
-   *Earlier versions* table.
-3. **Run the master script:**
+2. **Run the master script:**
    ```powershell
    .\master.ps1 -Version X.Y.Z -Publish      # add -Draft to review the release on github.com first
    ```
    It sets the version, updates every package, builds the app and the installer, packages the zip, commits and
    pushes any changes, tags `vX.Y.Z`, and publishes the release with the notes and all four files. It takes about
    10 minutes, most of it PyInstaller and Inno Setup.
-4. **Check it.** Open the release page, and in an installed JBrowser use *Settings → About → Check now*.
+3. **Check it.** Open the release page, and in an installed JBrowser use *Settings → About → Check now*.
 
 `.\master.ps1 -Publish` without `-Version` rebuilds the current version and replaces its release files.
 `tools\release.ps1` is the publishing step on its own.

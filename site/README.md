@@ -11,15 +11,15 @@ publishes it on every push to `main` that touches it, and `tools/release.ps1` st
 |---|---|
 | `templates/` | The HTML pages (`home.html`, `download.html`, `changelog.html`, `docs.html`, `404.html`, `redirect.html`) and shared parts (`_head.html`, `_topbar.html`, `_footer.html` with the install window, `_install_steps.html`). `{{ value }}` placeholders, `{% include file %}`. |
 | `static/css/` | `site.css` (shared), `home.css`, `docs.css`. `pygments.css` (code colours) is generated at build time. |
-| `static/js/` | `site.js` (light/dark, copy buttons, the newest release from the GitHub API), `home.js` (the tint picker, animations), `docs.js` (version switcher, search, "On this page") |
-| `static/img/` | `logo.svg` (the app's logo, as drawn by `paint_logo()` in `jbrowser/ui/icons.py`) and `shots/`, real screenshots of the app made by [`tools/site_screenshots.py`](../tools/site_screenshots.py) (WebP in three sizes, plus `og-image.jpg` for link previews) |
+| `static/js/` | `site.js` (light/dark, copy buttons, the newest release from the GitHub API), `home.js` (the turning J, the working model of JBrowser, the pictures), `docs.js` (version switcher, search, "On this page") |
+| `static/img/` | the logo in the sizes the site needs, `turn.webp` (the J from 16 sides) and `shots/`, real screenshots of the app made by [`tools/site_screenshots.py`](../tools/site_screenshots.py), plus `og-image.jpg` for link previews |
 | `docs/` | The documentation pages in Markdown, and `nav.json`, the order of the navigation |
 
 ## Build and preview
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-site.txt    # once
-.\.venv\Scripts\python.exe tools\build_site.py --serve                 # build, then http://localhost:8000/
+.\.venv\Scripts\python.exe tools\build_site.py --serve                 # build, then http://localhost:8000/ (--quick: only the newest docs)
 ```
 
 The output goes to `_site\`, or to `%LOCALAPPDATA%\JBrowser-build\site` when the repository is inside OneDrive

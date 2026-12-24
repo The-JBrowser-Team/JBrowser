@@ -82,4 +82,4 @@ browser.
 ## Sound effects and the icon
 
 - `assets/sounds/*.wav` are made from source MP3s with `tools/convert_sounds.py` (see [assets/README.md](../assets/README.md)).
-- `assets/jbrowser.ico` is rendered from the vector logo by `tools/make_icon.py`. The build does this automatically.
+- `assets/jbrowser.ico` is made from `jbrowser.png` and `jbrowser-small.png` by `tools/make_icon.py`. The build does this automatically.

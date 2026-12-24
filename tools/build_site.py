@@ -21,6 +21,7 @@ Usage, from the repository folder::
 
     python tools/build_site.py              # build into _site/
     python tools/build_site.py --serve      # build, then preview at http://localhost:8000/
+    python tools/build_site.py --quick      # a preview in seconds: only the newest release's documentation
     python tools/build_site.py --offline    # don't ask the GitHub API for release sizes and dates
 
 It needs ``pip install -r requirements-site.txt`` (Markdown and Pygments). The GitHub Pages
@@ -1001,13 +1002,12 @@ class Release:
     body: str
 
 
-def parse_changelog(text: str) -> tuple[str, list[Release]]:
+def parse_changelog(text: str) -> list[Release]:
     parts = re.split(r"(?m)^## \[([^\]]+)\](?:\s*-\s*(\S+))?[^\n]*\n", text)
-    intro = parts[0]
     releases = []
     for i in range(1, len(parts), 3):
         releases.append(Release(parts[i], parts[i + 1] or "", parts[i + 2].strip()))
-    return intro, releases
+    return releases
 
 
 def highlights(release: Release, limit: int = 6) -> list[str]:
@@ -1022,14 +1022,30 @@ def highlights(release: Release, limit: int = 6) -> list[str]:
     return items
 
 
+# The pictures on the home page: file name, the key under the picture and its caption.
+SHOTS = (
+    ("home", "Side by side", "A map and an article, half the window each."),
+    ("stack", "Stacked", "Up to three cards share a column."),
+    ("thirds", "In thirds", "Three pages, a third each. Any other width works too."),
+    ("lazy-toolbar", "Lazy Toolbar", "Ctrl+T: cards, bookmarks, commands, sums and the web, in one box."),
+    ("gallery", "Gallery", "Every open card, as it looks right now."),
+    ("reading", "Reading mode", "F9 leaves the article and takes away the rest."),
+    ("site-info", "What a site may do", "Its permissions, and how much was blocked on it."),
+    ("home-light", "Light", "The same window by day."),
+    ("incognito", "Incognito", "Incognito is always black, so you can't mix it up."),
+)
+
 # ------------------------------------------------------------------------------ the builder
 class Site:
-    def __init__(self, out: Path, offline: bool):
+    def __init__(self, out: Path, offline: bool, quick: bool = False):
         self.out = out
         self.git = find_git()
         if not self.git:
             print("  (git not found: building the docs for main only)")
         self.versions = discover_versions(self.git)
+        self.quick = quick
+        if quick:                          # only the newest release's documentation
+            self.versions = [v for v in self.versions if not v.is_main][:1]
         work = Tree(self.git, None)
         self.ident = identity(work.read("jbrowser/__init__.py") or "")
         self.repo = self.ident.get("GITHUB_REPO", "The-JBrowser-Team/JBrowser")
@@ -1049,7 +1065,7 @@ class Site:
         self.missing: set[str] = set()     # navigation pages without a Markdown file
         self.broken = 0                    # broken links found by check_links()
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.changelog_intro, self.changelog = parse_changelog(changelog)
+        self.changelog = parse_changelog(changelog)
         for v in self.versions:
             info = self.releases_info.get(v.ref)
             rel_ = next((r for r in self.changelog if r.version == v.id), None)
@@ -1090,7 +1106,7 @@ class Site:
         self.build_sitemap()
         write(self.out / ".nojekyll", "")
         self.stamp_assets()
-        self.broken = self.check_links()
+        self.broken = 0 if self.quick else self.check_links()
 
     def stamp_assets(self) -> None:
         """Adds ?v=<content hash> to every stylesheet and script link, so browsers fetch a changed file
@@ -1145,13 +1161,14 @@ class Site:
         shutil.copy2(ROOT / "assets" / "jbrowser.png", img / "jbrowser.png")
         shutil.copy2(ROOT / "assets" / "jbrowser.ico", self.out / "favicon.ico")
         # Web app manifest: browsers and search engines read the site's name and icons from it.
-        icons = [{"src": f"static/img/icons/{name}", "sizes": f"{size}x{size}", "type": "image/png"}
-                 for name, size in (("favicon-48.png", 48), ("favicon-96.png", 96), ("favicon-192.png", 192),
-                                    ("icon-512.png", 512))]
+        icons = [{"src": f"static/img/icons/icon-{size}.png", "sizes": f"{size}x{size}", "type": "image/png"}
+                 for size in (48, 96, 192, 512)]
+        icons.append({"src": "static/img/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png",
+                      "purpose": "maskable"})
         write(self.out / "site.webmanifest", json.dumps({
             "name": "JBrowser", "short_name": "JBrowser",
-            "description": "A spatial, privacy-focused web browser for Windows.",
-            "start_url": "./", "display": "browser", "theme_color": "#8a5cff", "background_color": "#0e0e14",
+            "description": "A web browser for Windows, with pages side by side.",
+            "start_url": "./", "display": "browser", "theme_color": "#e3e7ef", "background_color": "#e3e7ef",
             "icons": icons}, indent=1))
         light = HtmlFormatter(style="default").get_style_defs(':root[data-theme="light"] .highlight')
         dark = HtmlFormatter(style="github-dark").get_style_defs(':root[data-theme="dark"] .highlight')
@@ -1188,29 +1205,43 @@ class Site:
             {"@type": "SoftwareApplication", "name": "JBrowser",
              "applicationCategory": "BrowserApplication", "applicationSubCategory": "Web browser",
              "operatingSystem": "Windows 10, Windows 11",
-             "description": "A spatial, privacy-focused web browser for Windows desktops: pages side by side on one "
-                            "canvas, separate spaces, built-in ad and tracker blocking. Free and open source.",
+             "description": "A web browser for Windows desktops: pages side by side on one long canvas, separate "
+                            "spaces, ad and tracker blocking built in. Free and open source.",
              "url": self.site_url, "downloadUrl": self.site_url + "download/", "softwareVersion": d["version"],
              "license": "https://www.gnu.org/licenses/gpl-3.0.html", "isAccessibleForFree": True,
              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
              "image": self.site_url + "static/img/shots/og-image.jpg",
-             "screenshot": self.site_url + "static/img/shots/hero-dark-1920.webp",
+             "screenshot": self.site_url + "static/img/shots/home-1771.webp",
              "author": {"@id": org_id}, "publisher": {"@id": org_id},
              "codeRepository": self.repo_url},
         ]}
         text = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
         return f'<script type="application/ld+json">{text}</script>'
 
+    @staticmethod
+    def shots(root: str) -> str:
+        """The home page's pictures, front one first. The script loads the ones further back when their turn comes."""
+        out = []
+        for i, (name, label, alt) in enumerate(SHOTS):
+            src = f"{root}static/img/shots/{name}"
+            sizes = "(max-width: 1240px) 96vw, 1192px"
+            srcset = ", ".join(f"{src}-{w}.webp {w}w" for w in (640, 1180, 1771))
+            wait = "data-" if i > 2 else ""
+            out.append(f'<figure class="pane" data-name="{esc(label)}" style="--i:{min(i, 3)}">'
+                       f'<img {wait}src="{src}-1180.webp" {wait}srcset="{srcset}" sizes="{sizes}" '
+                       f'data-full="{src}-1771.webp" alt="{esc(alt)}" loading="lazy" decoding="async"></figure>')
+        return "\n    ".join(out)
+
     def build_home(self) -> None:
         page = "index.html"
         latest = next((r for r in self.changelog if r.version == self.latest.id), None)
         items = highlights(latest) if latest else []
         news = "\n".join(f"<li>{esc(i)}</li>" for i in items)
-        values = self.common(page, "JBrowser: a spatial, privacy-focused browser for Windows 11",
-                             "JBrowser replaces the tab strip with an infinite canvas of web cards, organised into "
-                             "isolated Spaces, with built-in ad and tracker blocking. Free and open source.")
-        values.update({"news": news, "size_note": f" · {self.download()['size']}" if self.download()["size"] else "",
-                       "head_extra": self.software_json_ld()})
+        values = self.common(page, "JBrowser: a web browser for Windows, with pages side by side",
+                             "JBrowser puts web pages side by side on one long canvas, instead of behind tabs. Separate "
+                             "spaces for home and work, ad and tracker blocking built in. Free and open source.")
+        values.update({"news": news, "size_note": f", {self.download()['size']}" if self.download()["size"] else "",
+                       "shots": self.shots(values["root"]), "head_extra": self.software_json_ld()})
         write(self.out / page, render("home.html", values))
         self.sitemap.append("")
 
@@ -1245,17 +1276,14 @@ class Site:
                 f'<div class="prose">{body}</div></section>')
             side.append(f'<li><a href="#{anchor}">{esc(r.version)}</a>'
                         f'<span>{esc(pretty_date(r.date)) if r.date else ""}</span></li>')
-        intro_html, _ = md_to_html(self.changelog_intro.split("\n", 1)[1] if "\n" in self.changelog_intro else "",
-                                   toc_depth="0", permalinks=False)
         values = self.common(page, "Changelog · JBrowser", "Every change to JBrowser, release by release.")
-        values.update({"releases": "\n".join(sections), "release_nav": "\n".join(side),
-                       "intro": self.fix_links(intro_html, page, None)})
+        values.update({"releases": "\n".join(sections), "release_nav": "\n".join(side)})
         write(self.out / page, render("changelog.html", values))
         self.sitemap.append("changelog/")
 
     def build_pages(self) -> None:
         """site/pages/<name>.md → <name>/index.html: plain text pages such as the code signing policy.
-        Front matter: title (the heading), kicker, lead and description."""
+        Front matter: title (the heading), lead and description."""
         for src in sorted((SRC / "pages").glob("*.md")):
             text = src.read_text(encoding="utf-8")
             meta: dict[str, str] = {}
@@ -1269,8 +1297,8 @@ class Site:
             body, _ = md_to_html(text, toc_depth="0", permalinks=False)
             title = meta.get("title", src.stem)
             values = self.common(page, f"{title} · JBrowser", meta.get("description", ""))
-            values.update({"kicker": esc(meta.get("kicker", "JBrowser")), "heading": esc(title),
-                           "lead": esc(meta.get("lead", "")), "body": self.fix_links(body, page, None)})
+            values.update({"heading": esc(title), "lead": esc(meta.get("lead", "")),
+                       "body": self.fix_links(body, page, None)})
             write(self.out / page, render("page.html", values))
             self.sitemap.append(f"{src.stem}/")
 
@@ -1599,13 +1627,15 @@ def main() -> int:
     p.add_argument("--out", default=str(default_out()),
                    help="output folder (default: _site, or %%LOCALAPPDATA%%\\JBrowser-build\\site inside OneDrive)")
     p.add_argument("--offline", action="store_true", help="don't call the GitHub API")
+    p.add_argument("--quick", action="store_true",
+                   help="for previews: only the newest release's documentation, and no link check")
     p.add_argument("--serve", nargs="?", const=8000, type=int, metavar="PORT", help="preview the site after building")
     a = p.parse_args()
     out = Path(a.out).resolve()
     if out == ROOT or ROOT.is_relative_to(out):
         sys.exit("Refusing to build into the repository folder itself.")
     print(f"Building the website into {out}")
-    site = Site(out, a.offline)
+    site = Site(out, a.offline, a.quick)
     site.build()
     count = sum(1 for _ in out.rglob("*.html"))
     print(f"Done: {count} pages. Latest release: {site.latest.id}")

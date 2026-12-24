@@ -5,6 +5,13 @@ and versions follow [Semantic Versioning](https://semver.org/) (`major.minor.pat
 
 Each release section below becomes the release notes on GitHub (see [docs/RELEASING.md](docs/RELEASING.md)).
 
+## [Unreleased]
+
+### Changed
+- **A new logo.** Two pages of frosted glass side by side, and the gap between them is the J.
+- **A new website**, with a working model of JBrowser you can pull apart, resize and stack, and a search over the
+  whole documentation.
+
 ## [2.0.3] - 2026-10-05
 
 JBrowser now paints its own frosted look, and Settings opens about three times faster.

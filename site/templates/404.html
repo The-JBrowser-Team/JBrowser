@@ -6,15 +6,40 @@
 <body class="notfound">
 {% include _topbar.html %}
 <main id="main" class="wrap page narrow center">
-  <p class="big-404" aria-hidden="true">404</p>
-  <h1>This page wandered off the canvas.</h1>
-  <p class="lead">It may have moved, or it belongs to a documentation version that doesn't have it.</p>
+  <div class="lost" aria-hidden="true"><span>4</span><span>0</span><span>4</span></div>
+  <h1>No such page.</h1>
+  <p class="lead" style="margin-inline: auto">It may have moved, or belong to another version of the documentation.</p>
   <div class="cta center">
     <a class="btn btn-primary" href="{{root}}">Home</a>
-    <a class="btn btn-ghost" href="{{docs_home}}">Documentation</a>
-    <a class="btn btn-ghost" href="{{root}}changelog/">Changelog</a>
+    <a class="btn" href="{{docs_home}}">Documentation</a>
+    <a class="btn" href="{{root}}changelog/">Changelog</a>
   </div>
 </main>
 {% include _footer.html %}
+<script>
+  /* The three cards can be dragged about; let go and they spring back. */
+  document.querySelectorAll(".lost span").forEach(function (card) {
+    card.addEventListener("pointerdown", function (e) {
+      var x = e.clientX, y = e.clientY;
+      card.setPointerCapture(e.pointerId);
+      card.classList.add("held");
+      function move(ev) {
+        var dx = ev.clientX - x, dy = ev.clientY - y;
+        card.style.setProperty("--x", dx + "px");
+        card.style.setProperty("--y", dy + "px");
+        card.style.setProperty("--ry", Math.max(-28, Math.min(28, dx / 6)) + "deg");
+        card.style.setProperty("--rx", Math.max(-28, Math.min(28, -dy / 6)) + "deg");
+      }
+      function end() {
+        card.removeEventListener("pointermove", move);
+        card.classList.remove("held");
+        card.removeAttribute("style");
+      }
+      card.addEventListener("pointermove", move);
+      card.addEventListener("pointerup", end, { once: true });
+      card.addEventListener("pointercancel", end, { once: true });
+    });
+  });
+</script>
 </body>
 </html>

@@ -1,19 +1,14 @@
-"""Photograph the real app for the website, then convert the pictures for the site.
+"""Photograph the real app for the website's home page, then convert the pictures for the site.
 
-Runs JBrowser from source with a throw-away profile, puts a full-screen gradient behind a
-1600 x 1000 window and captures it from the screen at the display's full resolution. The same
-gradient is JBrowser's wallpaper for the run (JBROWSER_WALLPAPER), so the Frosted look shows its
-colours and never the PC's own wallpaper. It shoots the canvas, the Gallery, the Lazy Toolbar, a
-split view, the site information panel, stacked cards and the stack picker, reading mode, the ten
-colour tints (over a neutral backdrop, where the light wash shows honestly), light mode, an
-incognito space and the welcome. The pictures go to
-``site/static/img/shots/`` as WebP (1280 px, 1920 px and full size) plus ``og-image.jpg`` for link
-previews.
+Runs JBrowser from source with a throw-away profile in a 1600 x 1000 window, and captures that window from the
+screen at the display's full resolution. JBrowser gets a plain wallpaper for the run (JBROWSER_WALLPAPER), so the
+Frosted look never shows the PC's own. The pictures go to ``site/static/img/shots/`` as WebP, 640, 1180 and 1771 px
+wide; ``SHOTS`` in tools/build_site.py lists them with their captions.
 
     .\\.venv\\Scripts\\python.exe tools\\site_screenshots.py
 
-It takes about two and a half minutes and loads real web pages. Leave the mouse and keyboard
-alone meanwhile: the window is kept in front of everything while it is photographed.
+It takes about a minute and a half and loads real web pages. Leave the mouse and keyboard alone meanwhile: the
+window is kept in front of everything while it is photographed. If something else comes to the front, the run stops.
 Windows only. The PNG originals are kept in ``%TEMP%\\jbrowser-shots``.
 """
 from __future__ import annotations
@@ -32,7 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SHOTS = Path(tempfile.gettempdir()) / "jbrowser-shots"
 DEST = ROOT / "site" / "static" / "img" / "shots"
-W, H, MARGIN = 1600, 1000, 72          # window size and the gradient around it (logical pixels)
+W, H = 1600, 1000                      # window size (logical pixels)
+NAMES = ("home", "lazy-toolbar", "thirds", "site-info", "stack", "reading", "home-light", "gallery", "incognito")
 
 HOME = ["https://www.openstreetmap.org/#map=13/-33.8600/151.2100", "https://en.wikipedia.org/wiki/Aurora",
         "https://github.com/The-JBrowser-Team/JBrowser", "https://developer.mozilla.org/en-US/"]
@@ -42,17 +38,12 @@ READING = "https://en.wikipedia.org/wiki/Coral_reef"       # an article that ope
 INCOGNITO = ["https://en.wikipedia.org/wiki/Milky_Way", "https://www.openstreetmap.org/#map=5/64.5/17.0"]
 FAVOURITES = [("https://github.com/", "GitHub"), ("https://en.wikipedia.org/", "Wikipedia"),
               ("https://developer.mozilla.org/", "MDN"), ("https://www.openstreetmap.org/", "OpenStreetMap")]
-TINTS = ("none", "rose", "coral", "amber", "lime", "mint", "teal", "sky", "indigo", "violet", "slate")
 
-# (top-left colour, bottom-right colour, [((x, y), colour, alpha, radius)]) of the backdrop.
-BACKDROPS = {
-    "dark": ("#1c2a6b", "#5a2466", [((0.18, 0.22), "#4f7dff", 0.95, 0.55), ((0.78, 0.18), "#8a5cff", 0.85, 0.5),
-                                    ((0.86, 0.86), "#ff4f93", 0.8, 0.55), ((0.12, 0.9), "#18b7a0", 0.55, 0.45)]),
-    "light": ("#dfe8ff", "#fbe3f1", [((0.2, 0.2), "#9cbcff", 0.9, 0.6), ((0.8, 0.2), "#cdb0ff", 0.85, 0.5),
-                                     ((0.85, 0.85), "#ffb0cf", 0.85, 0.55), ((0.12, 0.88), "#a6ecd9", 0.8, 0.45)]),
-    "neutral": ("#2a2b31", "#3a3b43", [((0.25, 0.2), "#4a4b55", 0.8, 0.55), ((0.8, 0.85), "#1d1e22", 0.9, 0.5)]),
+# The wallpapers: (top-left colour, bottom-right colour, [((x, y), colour, alpha, radius)]).
+WALLPAPERS = {
+    "dark": ("#20283a", "#1d3038", [((0.18, 0.2), "#34528f", 0.75, 0.6), ((0.88, 0.85), "#2a5a5c", 0.6, 0.55)]),
+    "light": ("#dde5f1", "#e6edf0", [((0.18, 0.2), "#b7cbf2", 0.8, 0.6), ((0.88, 0.85), "#c9e2da", 0.7, 0.55)]),
 }
-
 
 # ------------------------------------------------------------------------------ Win32 helpers
 def _user32():
@@ -91,14 +82,15 @@ def is_front(w) -> bool:
 # ------------------------------------------------------------------------------ the capture run
 def capture() -> None:
     """Runs inside JBrowser's process: schedules the steps once the window is up."""
-    from PyQt6.QtCore import QEventLoop, QPointF, QRect, QRectF, Qt, QTimer, QUrl
+    from PyQt6.QtCore import QEventLoop, QPointF, QRect, QRectF, QTimer, QUrl
     from PyQt6.QtGui import QColor, QImage, QLinearGradient, QPainter, QRadialGradient
-    from PyQt6.QtWidgets import QApplication, QWidget
+    from PyQt6.QtWebEngineWidgets import QWebEngineView
+    from PyQt6.QtWidgets import QApplication
 
     from jbrowser.ui.frost import frost
 
-    def paint_gradient(p: QPainter, r: QRectF, key: str) -> None:
-        a, b, blobs = BACKDROPS[key]
+    def paint_wallpaper(p: QPainter, r: QRectF, key: str) -> None:
+        a, b, blobs = WALLPAPERS[key]
         w, h = r.width(), r.height()
         lg = QLinearGradient(0, 0, w, h)
         lg.setColorAt(0, QColor(a))
@@ -116,43 +108,23 @@ def capture() -> None:
     made: set[str] = set()
 
     def use_wallpaper(key: str) -> None:
-        """The gradient becomes JBrowser's wallpaper, so the Frosted look is made from it."""
+        """What the Frosted look is made from during the run."""
         path = SHOTS / f"wallpaper-{key}.png"
         if key not in made:                                  # fresh each run
             made.add(key)
             img = QImage(1920, 1080, QImage.Format.Format_RGB32)
             p = QPainter(img)
-            paint_gradient(p, QRectF(img.rect()), key)
+            paint_wallpaper(p, QRectF(img.rect()), key)
             p.end()
             img.save(str(path))
         os.environ["JBROWSER_WALLPAPER"] = str(path)
         frost().check()
-
-    class Stage(QWidget):
-        """A full-screen gradient behind the window being photographed."""
-
-        def __init__(self):
-            super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool
-                             | Qt.WindowType.WindowDoesNotAcceptFocus)
-            self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-            self.key = "dark"
-
-        def set_backdrop(self, key: str) -> None:
-            self.key = key
-            use_wallpaper(key)
-            self.update()
-
-        def paintEvent(self, _e) -> None:
-            p = QPainter(self)
-            paint_gradient(p, QRectF(self.rect()), self.key)
-            p.end()
 
     app = QApplication.instance()
     win = next(w for w in app.topLevelWidgets() if type(w).__name__ == "MainWindow")
     ctx, ui, st = win.ctx, win.ui, win.ctx.state
     s = ctx.settings
     screen = app.primaryScreen().geometry()
-    stage = Stage()
     home, work, other = st.spaces[0], st.spaces[1], st.spaces[2]
     x0, y0 = screen.x() + (screen.width() - W) // 2, screen.y() + (screen.height() - H) // 2
 
@@ -161,7 +133,17 @@ def capture() -> None:
         QTimer.singleShot(ms, loop.quit)
         loop.exec()
 
-    def cap(name: str, keep_focus: bool = False) -> None:
+    def quiet_pages() -> None:
+        """Take Wikipedia's donation appeal out of the pictures (it fills the page in November and December)."""
+        for view in win.findChildren(QWebEngineView):
+            if "wikipedia.org" in view.url().host():
+                view.page().runJavaScript("document.querySelectorAll('#siteNotice, #centralNotice').forEach(e => e.remove())")
+
+    quiet = QTimer(win)
+    quiet.timeout.connect(quiet_pages)
+    quiet.start(400)
+
+    def cap(name: str, keep_focus: bool = False, popup: bool = False) -> None:
         from jbrowser.ui.card import StatusBubble
         for b in win.findChildren(StatusBubble):            # the pointer may rest on a link
             b.hide()
@@ -170,13 +152,16 @@ def capture() -> None:
         wait(350)
         for b in win.findChildren(StatusBubble):
             b.hide()
+        if not popup and not is_front(win):                 # never photograph anybody else's window
+            front()
+            wait(400)
+        if not popup and not is_front(win):
+            print(f"  {name}: another window is in front, stopping", flush=True)
+            os._exit(4)
         g = win.frameGeometry()
-        pm = app.primaryScreen().grabWindow(0, g.x() - MARGIN, g.y() - MARGIN, g.width() + 2 * MARGIN,
-                                            g.height() + 2 * MARGIN)
+        pm = app.primaryScreen().grabWindow(0, g.x(), g.y(), g.width(), g.height())
         pm.save(str(SHOTS / f"{name}.png"))
-        print(f"  {name}: {pm.width()} x {pm.height()}{'' if is_front(win) else '  (window was not in front!)'}",
-              flush=True)
-
+        print(f"  {name}: {pm.width()} x {pm.height()}", flush=True)
     def canvas(space):
         return win.stack.canvas(space.id)
 
@@ -224,17 +209,10 @@ def capture() -> None:
         g = canvas(home).geo(home.tabs[index].id)
         canvas(home).scroll_to(max(0.0, g[0] - 12) if g else 0.0, animated=False)
 
-    def stage_on() -> None:
-        stage.set_backdrop("dark")
-        stage.setGeometry(screen)
-        stage.show()
-        topmost(stage)
-        front()
-
     def site_info() -> None:
         ui.show_site_info_anchored()
         for w in app.topLevelWidgets():
-            if w.isVisible() and w.isWindow() and w not in (win, stage):
+            if w.isVisible() and w.isWindow() and w is not win:
                 topmost(w)                                   # popups must sit above the topmost window
 
     def close_popups() -> None:
@@ -259,14 +237,7 @@ def capture() -> None:
         st.set_active_tab(home.tabs[0].id)
         canvas(home).scroll_to(0, animated=False)
 
-    def picker() -> None:
-        st.set_active_tab(home.tabs[2].id)
-        canvas(home).open_stack_picker(home.tabs[2].id)
-        if canvas(home).picker is not None:
-            canvas(home).picker.input.setText("wiki")
-
     def unstacked() -> None:
-        canvas(home).close_stack_picker(animated=False)
         for t in list(home.tabs):
             if t.stack:
                 st.unstack(t.id)
@@ -295,23 +266,8 @@ def capture() -> None:
         for u in INCOGNITO:
             ui.open_url(QUrl(u), "new")
 
-    def welcome(step: str):
-        def go() -> None:
-            from jbrowser.ui.onboarding import STEPS
-            ob = win._onboarding
-            if ob is not None:
-                if ob.phase == "intro":
-                    ob.end_intro()
-                ob.go_to(STEPS.index(step))
-        return go
-
-    def finish_welcome() -> None:
-        if win._onboarding is not None:
-            win._onboarding.finish()
-
     def cleanup() -> None:
         topmost(win, False)
-        stage.hide()
         win.close()
 
     steps = [
@@ -320,36 +276,24 @@ def capture() -> None:
         (4000, lambda: ui.select_space(home.id)),
         (2500, lambda: [ctx.favourites.add(u, t) for u, t in FAVOURITES]),
         (500, lambda: scroll_home_to(2)), (3000, snapshots), (300, lambda: halves(home)), (2500, snapshots),
-        (300, stage_on), (2500, front),
-        (1200, lambda: cap("hero_dark")),
-        (300, lambda: ui.toggle_gallery(True)), (2600, lambda: cap("gallery_all_dark")),
-        (200, lambda: win.gallery.close_gallery()),
-        (900, lazy), (2500, lambda: cap("lazy_toolbar_dark", keep_focus=True)), (200, win.lazy.close_overlay),
-        (700, split), (3400, lambda: cap("split_dark")), (200, lambda: halves(home)),
+        (300, front),
+        (1500, lambda: cap("home")),
+        (300, lazy), (2500, lambda: cap("lazy-toolbar", keep_focus=True)), (200, win.lazy.close_overlay),
+        (700, split), (3400, lambda: cap("thirds")), (200, lambda: halves(home)),
         (600, lambda: (st.set_active_tab(home.tabs[2].id), canvas(home).ensure_visible(home.tabs[2].id, animated=False))),
-        (1500, site_info), (1200, lambda: cap("site_info_dark")), (200, close_popups),
-        (600, stacked), (2600, lambda: cap("stack_dark")), (300, picker),
-        (1400, lambda: cap("stack_picker_dark", keep_focus=True)), (300, unstacked),
-        (300, open_article), (6000, reading), (2600, lambda: cap("reading_dark")), (300, end_reading),
-        (600, lambda: halves(home)), (200, lambda: stage.set_backdrop("neutral")),
-        *[step for key in TINTS for step in ((250, lambda k=key: s.set("appearance.tint", k)),
-                                             (1100, lambda k=key: cap(f"tint_{k}")))],
-        (250, lambda: s.set("appearance.tint", "none")), (200, lambda: stage.set_backdrop("dark")),
-        (400, lambda: (ui.select_space(work.id), halves(work))), (2500, lambda: cap("work_dark")),
-        (300, lambda: halves(home)),
-        (300, lambda: (s.set("appearance.theme", "light"), stage.set_backdrop("light"))), (2200, front),
-        (1200, lambda: cap("hero_light")),
-        (300, lambda: ui.toggle_gallery(True)), (2600, lambda: cap("gallery_all_light")),
+        (1500, site_info), (1200, lambda: cap("site-info", popup=True)), (200, close_popups),
+        (600, stacked), (2600, lambda: cap("stack")), (300, unstacked),
+        (300, open_article), (6000, reading), (6000, lambda: cap("reading")), (300, end_reading),
+        (600, lambda: halves(home)),
+        (300, lambda: (use_wallpaper("light"), s.set("appearance.theme", "light"))), (2200, front),
+        (1200, lambda: cap("home-light")),
+        (300, lambda: ui.toggle_gallery(True)), (2600, lambda: cap("gallery")),
         (200, lambda: win.gallery.close_gallery()),
-        (600, lambda: (s.set("appearance.theme", "dark"), stage.set_backdrop("dark"))),
+        (600, lambda: (use_wallpaper("dark"), s.set("appearance.theme", "dark"))),
         (1500, lambda: ui.new_space(True)), (1200, incognito_cards),
         (7000, lambda: halves(st.active_space)), (600, front), (1500, lambda: cap("incognito")),
-        (300, lambda: ui.select_space(home.id)), (500, front),
-        (400, lambda: win.start_onboarding(replay=True)), (1200, welcome("story3")),
-        (3200, lambda: cap("welcome_gallery")), (300, welcome("look")), (2800, lambda: cap("welcome_look")),
-        (300, finish_welcome), (1800, cleanup),
+        (300, cleanup),
     ]
-
     def run(i: int = 0) -> None:
         if i >= len(steps):
             return
@@ -363,7 +307,7 @@ def capture() -> None:
             run(i + 1)
         QTimer.singleShot(delay, go)
 
-    print("Capturing (about two and a half minutes; please don't touch the mouse or keyboard)...", flush=True)
+    print("Capturing (about a minute and a half; please don't touch the mouse or keyboard)...", flush=True)
     run()
 
 
@@ -393,7 +337,7 @@ def run_capture(profile: Path) -> int:
 # ------------------------------------------------------------------------------ conversion
 def convert() -> None:
     """PNG originals in SHOTS â†’ WebP files for the site (run in its own process)."""
-    from PyQt6.QtCore import QRect, Qt
+    from PyQt6.QtCore import Qt
     from PyQt6.QtGui import QGuiApplication, QImage
 
     global _qt_app
@@ -401,36 +345,17 @@ def convert() -> None:
     DEST.mkdir(parents=True, exist_ok=True)
     total = 0
 
-    def save(img: QImage, name: str, width: int | None, quality: int) -> None:
-        nonlocal total
-        out = img if width is None or width >= img.width() else \
-            img.scaledToWidth(width, Qt.TransformationMode.SmoothTransformation)
-        path = DEST / f"{name.replace('_', '-')}-{'full' if width is None else width}.webp"
-        if not out.save(str(path), "WEBP", quality):
-            raise SystemExit(f"Could not write {path}")
-        total += path.stat().st_size
-
-    showcase = ["hero_dark", "hero_light", "gallery_all_dark", "gallery_all_light", "lazy_toolbar_dark", "split_dark",
-                "site_info_dark", "work_dark", "incognito", "welcome_look", "welcome_gallery", "stack_dark",
-                "stack_picker_dark", "reading_dark"]
-    for name in showcase:
+    for name in NAMES:
         img = QImage(str(SHOTS / f"{name}.png"))
         if img.isNull():
             raise SystemExit(f"Missing screenshot: {name}.png")
-        for width, quality in ((1280, 82), (1920, 82), (None, 86)):
-            save(img, name, width, quality)
-    for key in TINTS:
-        # The tint shows most in the sidebar and the title bar: the window's top-left corner, larger.
-        img = QImage(str(SHOTS / f"tint_{key}.png")).copy(QRect(0, 0, 1640, 1120))
-        save(img, f"tint_{key}", 1280, 84)
-        save(img, f"tint_{key}", None, 86)
-    hero = QImage(str(SHOTS / "hero_dark.png"))
-    h = int(hero.width() / (1200 / 630))
-    og = hero.copy(QRect(0, max(0, (hero.height() - h) // 2), hero.width(), h)).scaled(
-        1200, 630, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
-    og.save(str(DEST / "og-image.jpg"), "JPEG", 88)
-    print(f"Wrote {len(showcase) * 3 + len(TINTS) * 2 + 1} files to {DEST} ({total / 1048576:.1f} MB)")
-
+        for width in (640, 1180, 1771):
+            out = img.scaledToWidth(width, Qt.TransformationMode.SmoothTransformation) if width < img.width() else img
+            path = DEST / f"{name}-{width}.webp"
+            if not out.save(str(path), "WEBP", 86):
+                raise SystemExit(f"Could not write {path}")
+            total += path.stat().st_size
+    print(f"Wrote {len(NAMES) * 3} files to {DEST} ({total / 1048576:.1f} MB)")
 
 def main() -> int:
     if sys.platform != "win32":
@@ -443,6 +368,8 @@ def main() -> int:
         sys.stdout.flush()
         os._exit(code)                  # skip interpreter teardown: Qt WebEngine is already shut down
     SHOTS.mkdir(parents=True, exist_ok=True)
+    for name in NAMES:
+        (SHOTS / f"{name}.png").unlink(missing_ok=True)
     profile = Path(tempfile.mkdtemp(prefix="jbrowser-shots-profile-"))
     (profile / "settings.json").write_text(json.dumps({"appearance.sounds": False, "appearance.favorites_bar": False,
                                                        "onboarding.version": 99}), encoding="utf-8")
@@ -452,7 +379,7 @@ def main() -> int:
             shutil.copy2(appdata / name, profile / name)
     code = subprocess.call([sys.executable, __file__, "--capture", str(profile)])
     shutil.rmtree(profile, ignore_errors=True)
-    missing = [n for n in ("hero_dark", "welcome_look") if not (SHOTS / f"{n}.png").exists()]
+    missing = [n for n in NAMES if not (SHOTS / f"{n}.png").exists()]
     if code != 0 or missing:
         print(f"The capture did not finish (exit code {code}).")
         return 1
