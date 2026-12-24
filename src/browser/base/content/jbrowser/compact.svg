@@ -1,0 +1,8 @@
+<!-- JBrowser - a spatial, privacy-focused web browser.
+   - Copyright (C) 2026 The JBrowser Team. Licensed under the GNU General Public License, version 3 or later. -->
+<!-- Compact mode: a window whose sidebar tucks away to the left edge. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="context-fill" fill-opacity="context-fill-opacity">
+  <path d="M3 1.5h10A2.5 2.5 0 0 1 15.5 4v8a2.5 2.5 0 0 1-2.5 2.5H3A2.5 2.5 0 0 1 .5 12V4A2.5 2.5 0 0 1 3 1.5zm0 1.25c-.69 0-1.25.56-1.25 1.25v8c0 .69.56 1.25 1.25 1.25h10c.69 0 1.25-.56 1.25-1.25V4c0-.69-.56-1.25-1.25-1.25H3z"/>
+  <path d="M3.5 4.5h1.25v7H3.5z"/>
+  <path d="M9.2 5.2 6.4 8l2.8 2.8.88-.88L8.17 8l1.91-1.92z"/>
+</svg>

@@ -1,0 +1,24 @@
+--- a/browser/base/content/aboutDialog.js
++++ b/browser/base/content/aboutDialog.js
+@@ -52,7 +52,8 @@
+   ]);
+   let versionIdKey = "base";
+   let versionAttributes = {
+-    version: AppConstants.MOZ_APP_VERSION_DISPLAY,
++    // JBrowser's own version; the engine's is in Settings and about:support.
++    version: Services.prefs.getStringPref("jbrowser.version", AppConstants.MOZ_APP_VERSION_DISPLAY),
+   };
+ 
+   let arch = Services.sysinfo.get("arch");
+@@ -119,6 +120,11 @@
+     document.getElementById("release").hidden = false;
+   }
+ 
++  // JBrowser: who makes it and what it's built on, in place of Mozilla's lines.
++  let about = document.getElementById("communityDesc");
++  about.removeAttribute("data-l10n-id");
++  about.textContent = `By The JBrowser Team. Built on Firefox ${Services.appinfo.platformVersion}.`;
++
+   document
+     .getElementById("aboutDialogEscapeKey")
+     .addEventListener("command", () => {

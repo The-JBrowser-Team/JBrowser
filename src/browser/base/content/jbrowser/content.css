@@ -1,0 +1,60 @@
+/* JBrowser - a spatial, privacy-focused web browser.
+ * Copyright (C) 2026 The JBrowser Team. Licensed under the GNU General Public License, version 3 or later. */
+
+/* JBrowser's colours for Firefox's own pages (Extensions, Downloads, Passwords, the new card page and others).
+ * Registered as a user style sheet by main.js, like Firefox's userContent.css; it only applies to the pages
+ * listed below, never to websites. */
+
+@-moz-document url-prefix("about:addons"), url-prefix("about:downloads"), url-prefix("about:logins"),
+               url-prefix("about:protections"), url-prefix("about:newtab"), url-prefix("about:home"),
+               url-prefix("about:privatebrowsing"), url-prefix("about:profiles"),
+               url-prefix("about:sessionrestore"), url-prefix("about:welcome"), url-prefix("about:preferences") {
+  :root {
+    --jb-text: light-dark(#17181c, #f1f2f5);
+    --jb-text2: light-dark(rgba(0, 0, 0, 0.62), rgba(255, 255, 255, 0.66));
+    --jb-canvas: light-dark(#eef0f4, #212229);
+    --jb-box: light-dark(#f8f9fb, #2b2d35);
+    --jb-edge: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.09));
+    --jb-accent: light-dark(color-mix(in oklab, #3d6df2 90%, black), color-mix(in oklab, #3d6df2 76%, white));
+
+    --background-color-canvas: var(--jb-canvas) !important;
+    --background-color-box: var(--jb-box) !important;
+    --card-background-color: var(--jb-box) !important;
+    --text-color: var(--jb-text) !important;
+    --text-color-deemphasized: var(--jb-text2) !important;
+    --border-color: var(--jb-edge) !important;
+    --border-color-card: var(--jb-edge) !important;
+    --color-accent-primary: var(--jb-accent) !important;
+    --color-accent-primary-hover: color-mix(in srgb, var(--jb-accent) 88%, var(--jb-text)) !important;
+    --color-accent-primary-active: color-mix(in srgb, var(--jb-accent) 76%, var(--jb-text)) !important;
+    --button-background-color-primary: var(--jb-accent) !important;
+    --button-text-color-primary: light-dark(#ffffff, #111114) !important;
+    --focus-outline-color: var(--jb-accent) !important;
+    --link-color: var(--jb-accent) !important;
+    --border-radius-medium: 10px !important;
+    --border-radius-large: 14px !important;
+    /* The new card page. */
+    --newtab-background-color: var(--jb-canvas) !important;
+    --newtab-background-color-secondary: var(--jb-box) !important;
+    --newtab-text-primary-color: var(--jb-text) !important;
+    --newtab-primary-action-background: var(--jb-accent) !important;
+    --newtab-element-hover-color: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.07)) !important;
+  }
+}
+
+/* Reading mode (F9): JBrowser's accent for links and the toolbar's active buttons. */
+@-moz-document url-prefix("about:reader") {
+  :root {
+    --jb-accent: light-dark(color-mix(in oklab, #3d6df2 90%, black), color-mix(in oklab, #3d6df2 76%, white));
+    --link-color: var(--jb-accent) !important;
+    --color-accent-primary: var(--jb-accent) !important;
+    --focus-outline-color: var(--jb-accent) !important;
+  }
+  .toolbar-button, .dropdown-popup { border-radius: 10px !important; }
+}
+
+/* Extensions: no "find more add-ons" recommendations from Mozilla's store front page. */
+@-moz-document url-prefix("about:addons") {
+  .main-search { border-radius: 10px; }
+  recommended-addon-list, taar-notice, #recommended-addons { display: none !important; }
+}

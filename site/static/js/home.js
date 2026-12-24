@@ -413,8 +413,8 @@
   function search() {
     var q = input.value.trim().toLowerCase(), has = function (s) { return s.toLowerCase().indexOf(q) >= 0; };
     var commands = [
-      ["Cards side by side", "Alt+Shift+D", actions.halves], ["Cards in thirds", "Alt+Shift+T", actions.thirds], ["Stack this card", "Alt+Shift+S", stack],
-      ["Show every card", "Gallery", actions.gallery], ["Full width", "Alt+0", function () { setWidth(now().on, 100); }],
+      ["Cards side by side", "", actions.halves], ["Fit all cards", "Alt+Shift+F", actions.thirds], ["Stack this card", "Alt+Shift+S", stack],
+      ["Show every card", "Ctrl+Shift+G", actions.gallery], ["Full width", "Alt+0", function () { setWidth(now().on, 100); }],
       ["Switch between light and dark", "", theme], ["Download JBrowser", "", function () { document.querySelector(".hero [data-latest-exe]").click(); }]];
     var pages = [["Changelog", "changelog/index.html"], ["Documentation", "docs/latest/index.html"], ["Privacy", "privacy/index.html"], ["Download", "download/index.html"],
                  ["Code signing policy", "code-signing/index.html"]];
@@ -462,13 +462,14 @@
   // ----------------------------------------------------------- keys
   document.addEventListener("keydown", function (e) {
     var typing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName), key = e.key.toLowerCase();
+    if (e.ctrlKey && e.shiftKey && !e.altKey && key === "g") { e.preventDefault(); gallery(sheet.hidden); return; }
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && key === "k") { e.preventDefault(); lazy.hidden ? openLazy() : closeLazy(); return; }
     if (e.key === "Escape" && !lazy.hidden) { closeLazy(); return; }
     if (e.key === "Escape" && !sheet.hidden) { gallery(false); $("win-gallery").focus(); return; }
     var r = win.getBoundingClientRect();
     if (typing || r.bottom < 120 || r.top > innerHeight - 120) return;
     if (e.altKey && !e.ctrlKey && !e.shiftKey && /^Digit\d$/.test(e.code)) { e.preventDefault(); setWidth(now().on, (+e.code[5] || 10) * 10); }
-    else if (e.altKey && e.shiftKey && !e.ctrlKey && /^Key[DTS]$/.test(e.code)) { e.preventDefault(); actions[{ D: "halves", T: "thirds", S: "stack" }[e.code[3]]](); }
+    else if (e.altKey && e.shiftKey && !e.ctrlKey && /^Key[FS]$/.test(e.code)) { e.preventDefault(); actions[e.code === "KeyF" ? "thirds" : "stack"](); }
     else if (e.key === "F9") { e.preventDefault(); $("reader").click(); }
   });
 

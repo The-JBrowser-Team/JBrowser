@@ -1,0 +1,11 @@
+--- a/browser/locales/en-US/browser/browser.ftl
++++ b/browser/locales/en-US/browser/browser.ftl
+@@ -19,7 +19,7 @@
+ 
+ # The non-variable portion of this MUST match the translation of
+ # "PRIVATE_BROWSING_SHORTCUT_TITLE" in custom.properties
+-private-browsing-shortcut-text-2 = { -brand-shortcut-name } Private Browsing
++private-browsing-shortcut-text-2 = { -brand-shortcut-name } Incognito
+ 
+ ##
+ 

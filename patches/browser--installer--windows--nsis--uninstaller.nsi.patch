@@ -1,0 +1,13 @@
+--- a/browser/installer/windows/nsis/uninstaller.nsi
++++ b/browser/installer/windows/nsis/uninstaller.nsi
+@@ -162,8 +162,8 @@
+ # Modern User Interface - MUI
+ 
+ !define MUI_ABORTWARNING
+-!define MUI_ICON setup.ico
+-!define MUI_UNICON setup.ico
++!define MUI_ICON firefox64.ico
++!define MUI_UNICON firefox64.ico
+ !define MUI_WELCOMEPAGE_TITLE_3LINES
+ !define MUI_HEADERIMAGE
+ !define MUI_HEADERIMAGE_RIGHT

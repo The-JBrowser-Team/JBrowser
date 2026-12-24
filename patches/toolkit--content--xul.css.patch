@@ -1,0 +1,10 @@
+--- a/toolkit/content/xul.css
++++ b/toolkit/content/xul.css
+@@ -462,6 +462,7 @@
+ 
+ tabpanels > .deck-selected,
+ tabpanels > .split-view-panel-active,
++tabpanels > .jb-card,
+ tabpanels > .split-view-splitter,
+ deck > .deck-selected {
+   -moz-subtree-hidden-only-visually: 0;

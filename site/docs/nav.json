@@ -1,68 +1,36 @@
 {
   "sections": [
-    {"title": "Getting started", "pages": [
+    {"title": "Using JBrowser", "pages": [
       "index",
-      "getting-started/setup",
-      "getting-started/quick-reference",
-      "getting-started/contributing",
-      "getting-started/repository-tour"
+      "guide/install",
+      "guide/canvas",
+      "guide/spaces",
+      "guide/lazy-toolbar",
+      "guide/look",
+      "guide/privacy",
+      "guide/from-jbrowser-2"
     ]},
-    {"title": "Architecture", "pages": [
-      "architecture/overview",
-      "architecture/startup-shutdown",
-      "architecture/state",
-      "architecture/settings",
-      "architecture/commands",
-      "architecture/persistence"
-    ]},
-    {"title": "Web engine", "pages": [
-      "engine/profiles",
-      "engine/tab-controller",
-      "engine/page-scripts",
-      "engine/lifecycle",
-      "engine/networking"
-    ]},
-    {"title": "Privacy and security", "pages": [
-      "privacy/request-pipeline",
-      "privacy/content-blocking",
-      "privacy/fingerprinting",
-      "privacy/safe-browsing",
-      "privacy/password-vault"
-    ]},
-    {"title": "User interface", "pages": [
-      "ui/overview",
-      "ui/theming",
-      "ui/canvas-and-cards",
-      "ui/sidebar",
-      "ui/lazy-toolbar",
-      "ui/gallery",
-      "ui/reading-mode",
-      "ui/onboarding",
-      "ui/motion",
-      "ui/dialogs"
-    ]},
-    {"title": "Build and release", "pages": [
-      "build/dependencies",
-      "build/building",
-      "build/installer",
-      "build/signing",
+    {"title": "Building it", "pages": [
+      "build/setup",
+      "build/changing",
+      "build/tests",
+      "build/firefox-release",
       "build/releasing",
-      "build/auto-update",
+      "build/signing",
+      "build/microsoft-store",
       "build/website"
     ]},
-    {"title": "Testing and quality", "pages": [
-      "testing/code-quality",
-      "testing/testing-changes",
-      "testing/debugging"
+    {"title": "How it works", "pages": [
+      "how/overview",
+      "how/canvas",
+      "how/spaces",
+      "how/glass",
+      "how/speed",
+      "how/licence"
     ]},
     {"title": "Reference", "pages": [
-      "reference/settings",
       "reference/commands",
-      "reference/shortcuts",
-      "reference/command-line",
-      "reference/data-files",
-      "api/index",
-      "reference/glossary"
+      "reference/settings"
     ]}
   ]
 }

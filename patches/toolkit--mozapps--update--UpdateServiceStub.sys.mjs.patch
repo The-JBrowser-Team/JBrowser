@@ -1,0 +1,10 @@
+--- a/toolkit/mozapps/update/UpdateServiceStub.sys.mjs
++++ b/toolkit/mozapps/update/UpdateServiceStub.sys.mjs
+@@ -209,6 +209,7 @@
+    */
+   get updateDisabled() {
+     return (
++      !Services.prefs.getBoolPref("jbrowser.updates", false) || // JBrowser has no update feed yet
+       (Services.policies && !Services.policies.isAllowed("appUpdate")) ||
+       this.updateDisabledForTesting ||
+       Services.sysinfo.getProperty("isPackagedApp")

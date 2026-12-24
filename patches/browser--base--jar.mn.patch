@@ -1,0 +1,18 @@
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -47,6 +47,7 @@
+         content/browser/browser-gestureSupport.js           (content/browser-gestureSupport.js)
+         content/browser/browser-init.js                     (content/browser-init.js)
+         content/browser/browser-main.js                     (content/browser-main.js)
++        content/browser/jbrowser/                           (content/jbrowser/*)
+         content/browser/browser-menubar.js                  (content/browser-menubar.js)
+         content/browser/browser-pageActions.js              (content/browser-pageActions.js)
+         content/browser/browser-pagestyle.js                (content/browser-pagestyle.js)
+@@ -95,6 +96,7 @@
+ # the following files are browser-specific overrides
+ *       content/browser/license.html                  (/toolkit/content/license.html)
+ % override chrome://global/content/license.html chrome://browser/content/license.html
++% override chrome://browser/skin/sidebar/firefox.svg chrome://branding/content/about-logo.svg
+         content/browser/blockedSite.xhtml               (content/blockedSite.xhtml)
+         content/browser/blockedSite.js                  (content/blockedSite.js)
+         content/browser/spotlight.html                (content/spotlight.html)

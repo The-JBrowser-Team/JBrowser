@@ -1,0 +1,431 @@
+/* JBrowser - a spatial, privacy-focused web browser.
+ * Copyright (C) 2026 The JBrowser Team. Licensed under the GNU General Public License, version 3 or later. */
+
+/* Settings (about:preferences), JBrowser-style: JBrowser's colours and accent for all of Settings, Firefox's
+ * promotions hidden, and the JBrowser category (settings.js). */
+
+:root {
+  --jb-text: light-dark(#17181c, #f1f2f5);
+  --jb-text2: light-dark(rgba(16, 20, 32, 0.66), rgba(240, 243, 252, 0.68));
+  --jb-text3: light-dark(rgba(16, 20, 32, 0.45), rgba(240, 243, 252, 0.42));
+  --jb-canvas: light-dark(#eef0f4, #212229);
+  --jb-box: light-dark(#f8f9fb, #2b2d35);
+  --jb-box-2: light-dark(#ffffff, #373a44);
+  --jb-edge: light-dark(rgba(16, 20, 32, 0.10), rgba(255, 255, 255, 0.08));
+  --jb-hover: light-dark(#ffffff, #40434e);
+  --jb-groove: light-dark(rgba(20, 26, 44, 0.06), rgba(0, 0, 0, 0.26));
+  --jb-lit: light-dark(rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.24));
+  --jb-rim: light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.055));
+  --jb-under: light-dark(rgba(22, 30, 58, 0.15), rgba(0, 0, 0, 0.42));
+  --jb-line: light-dark(rgba(22, 30, 58, 0.14), rgba(0, 0, 0, 0.5));
+  --jb-cast: light-dark(rgba(22, 30, 58, 0.15), rgba(0, 0, 0, 0.42));
+  --jb-raised: inset 0 1px 0 var(--jb-lit), inset 0 0 0 1px var(--jb-rim), inset 0 -1.5px 1px var(--jb-under),
+               0 0 0 0.5px var(--jb-line), 0 1px 1.5px var(--jb-cast), 0 4px 9px -3px var(--jb-cast);
+  --jb-sunk: inset 0 1.5px 3px var(--jb-cast), inset 0 0 0 0.5px var(--jb-line), 0 1px 0 var(--jb-rim);
+  --jb-accent-base: #3d6df2;
+  --jb-accent: light-dark(color-mix(in oklab, var(--jb-accent-base) 90%, black),
+                          color-mix(in oklab, var(--jb-accent-base) 76%, white));
+
+  --background-color-canvas: var(--jb-canvas) !important;
+  --background-color-box: var(--jb-box) !important;
+  --card-background-color: var(--jb-box) !important;
+  --text-color: var(--jb-text) !important;
+  --text-color-deemphasized: var(--jb-text2) !important;
+  --border-color: var(--jb-edge) !important;
+  --border-color-card: var(--jb-edge) !important;
+  --color-accent-primary: var(--jb-accent) !important;
+  --color-accent-primary-hover: color-mix(in srgb, var(--jb-accent) 88%, var(--jb-text)) !important;
+  --color-accent-primary-active: color-mix(in srgb, var(--jb-accent) 76%, var(--jb-text)) !important;
+  --button-background-color-primary: var(--jb-accent) !important;
+  --button-text-color-primary: light-dark(#ffffff, #111114) !important;
+  --focus-outline-color: var(--jb-accent) !important;
+  --link-color: var(--jb-accent) !important;
+  --border-radius-medium: 10px !important;
+  --border-radius-large: 14px !important;
+}
+
+/* Firefox's promotions and Mozilla-only items. */
+#category-more-from-mozilla,
+#category-experimental,
+#category-ai-features,
+#category-home,
+.settings-redesign-notice,
+setting-group[groupid="redesignNotice"],
+/* Firefox's own tab strip, sidebar switch, home page and tab groups: JBrowser has its own (Settings › JBrowser).
+   And containers: spaces are made of them, so they stay on. */
+setting-group[groupid="browserLayout"],
+#tabGroupSuggestions,
+#tabGroupDragToCreate,
+#browserContainersbox,
+#related-settings-home-link,
+#related-settings-tabs-browsing-link,
+#redesign-notice {
+  display: none !important;
+}
+
+:root { --page-space-block-start: 20px !important; }
+
+/* The list of categories: the one you're in is a raised slab, as in the sidebar. */
+#categories moz-page-nav-button {
+  --page-nav-button-border-radius: 9px;
+  --page-nav-button-indicator-width: 0px;
+  --page-nav-button-indicator-color: var(--jb-text);
+  --page-nav-button-background-color-selected: transparent;
+  --page-nav-button-background-color-hover: var(--jb-groove);
+  border-radius: 9px;
+
+  &[selected] { background: var(--jb-box-2); box-shadow: var(--jb-raised); }
+}
+
+/* In a narrow card everything fits the width. */
+.pane-container { min-width: 0 !important; }
+.main-content { overflow-x: hidden !important; }
+#search-container { margin-inline-start: 0 !important; width: 100% !important; box-sizing: border-box; }
+@media (max-width: 620px) {
+  .main-content { padding-inline: 10px !important; }
+  #categories { margin-inline: 4px !important; }
+}
+
+/* ------------------------------------------------------------------ the JBrowser category */
+.jb-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+  padding-bottom: 60px;
+  color: var(--jb-text);
+
+  &[hidden] { display: none; }
+}
+
+.jb-settings-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+
+  & img { width: 64px; height: 64px; }
+  & h1 { margin: 0; font-size: 1.75em; font-weight: 650; }
+  & p { margin: 2px 0 0; color: var(--jb-text2); }
+  & .jb-update-button { margin-inline-start: auto; }
+}
+
+/* The sections, in a tray: the one in view is raised. */
+.jb-settings-nav {
+  position: sticky;
+  top: 72px;      /* under Settings' search field, which stays in view too */
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: light-dark(rgba(222, 225, 232, 0.82), rgba(24, 25, 31, 0.80));
+  backdrop-filter: blur(20px);
+  box-shadow: var(--jb-sunk);
+
+  & button {
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    height: 30px;
+    margin: 0;
+    padding: 0 5px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--jb-text2);
+    font: inherit;
+    transition: background-color 130ms, box-shadow 130ms, color 130ms;
+
+    &:hover { color: var(--jb-text); }
+    &[selected] { background: var(--jb-box-2); box-shadow: var(--jb-raised); color: var(--jb-text); }
+    &:focus-visible { outline: 2px solid var(--jb-accent); outline-offset: -1px; }
+  }
+}
+
+.jb-settings .jb-settings-card {
+  display: block;
+  margin: 0;
+  scroll-margin-top: 122px;
+  background: var(--jb-box);
+  border-radius: 14px;
+  padding: 16px 20px;
+  box-shadow: var(--jb-raised);
+
+  & h2 { margin: 0 0 6px; font-size: 1.15em; font-weight: 650; }
+}
+.jb-settings-desc { margin: 0 0 12px; color: var(--jb-text2); overflow-wrap: anywhere; }
+
+.jb-settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding-block: 6px;
+  box-sizing: border-box;
+  min-height: 46px;
+  border-top: 1px solid var(--jb-edge);
+
+  :is(h2, h2[data-l10n-id]) + & { border-top: none; }
+}
+.jb-settings-label {
+  flex: 1 1 130px;
+  display: flex;
+  flex-direction: column;
+
+  & small { color: var(--jb-text2); font-size: 0.92em; }
+}
+
+.jb-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+  margin: 10px 0 14px;
+}
+.jb-subhead { margin: 8px 0 0; font-size: 1em; font-weight: 400; }
+
+/* Pictures of the three materials: a window over a desktop. */
+.jb-material-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 84px;
+  margin-bottom: 4px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #2f62d0;
+
+  /* Things on the desktop, behind the window. */
+  &::after {
+    content: "";
+    position: absolute;
+    left: 16%;
+    top: 26%;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #f5b72f;
+    box-shadow: 64px 14px 0 4px #e0563f;
+  }
+  /* The window. */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 14px 12px 0;
+    border-radius: 8px 8px 0 0;
+    box-shadow: inset 0 1px 0 light-dark(#fff, rgba(255, 255, 255, 0.35)), 0 0 0 0.5px rgba(0, 0, 0, 0.25),
+                0 4px 10px rgba(0, 0, 0, 0.25);
+  }
+  &.acrylic::before { background: light-dark(rgba(240, 242, 246, 0.55), rgba(28, 29, 35, 0.55)); backdrop-filter: blur(7px); }
+  &.mica::before { background: light-dark(#dfe5f3, #232a3d); }
+  &.solid::before { background: light-dark(#eceef2, #1b1c21); }
+}
+.jb-choice {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  margin: 0;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: var(--jb-box-2);
+  box-shadow: var(--jb-raised);
+  color: var(--jb-text);
+  font: inherit;
+  text-align: start;
+  transition: box-shadow 130ms, background-color 130ms;
+
+  &:has(.jb-material-preview) { padding: 5px 5px 9px; text-align: center; }
+  &:hover { background: var(--jb-hover); }
+  &[selected] { box-shadow: var(--jb-raised), 0 0 0 2px var(--jb-accent); }
+  & strong { font-weight: 600; }
+  & small { color: var(--jb-text2); line-height: 1.35; }
+}
+.jb-swatches { display: flex; flex-wrap: wrap; gap: 9px; }
+.jb-swatch {
+  appearance: none;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: var(--swatch, var(--jb-box-2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1.5px 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.25);
+
+  &[selected] { outline: 2px solid var(--jb-text); outline-offset: 2px; }
+}
+
+.jb-select {
+  min-width: 190px;
+  height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: none;
+  background-color: var(--jb-box-2);
+  box-shadow: var(--jb-raised);
+  color: var(--jb-text);
+  font: inherit;
+  &:focus-visible { outline: 2px solid var(--jb-accent); outline-offset: 2px; }
+}
+
+/* A switch: a groove with a slab in it. */
+.jb-switch {
+  appearance: none;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: var(--jb-groove);
+  box-shadow: var(--jb-sunk);
+  position: relative;
+  transition: background-color 160ms;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    background: light-dark(#fff, #cfd3df);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1.5px 1px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.35);
+    transition: translate 260ms linear(0, 0.055 4.4%, 0.44 15.5%, 0.76 24.6%, 0.935 32%, 1.02 38.5%, 1.045 45%, 1.036 54%, 1.004 70%, 1);
+  }
+  &:checked { background: var(--jb-accent); }
+  &:checked::after { translate: 18px 0; background: #fff; }
+  &:focus-visible { outline: 2px solid var(--jb-accent); outline-offset: 2px; }
+}
+
+.jb-button {
+  appearance: none;
+  min-height: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0 14px;
+  border: none;
+  border-radius: 9px;
+  background: var(--jb-box-2);
+  box-shadow: var(--jb-raised);
+  color: var(--jb-text);
+  font: inherit;
+  white-space: nowrap;
+  transition: background-color 130ms, box-shadow 130ms;
+
+  &:hover { background: var(--jb-hover); }
+  &:active { box-shadow: var(--jb-sunk); }
+  &:focus-visible { outline: 2px solid var(--jb-accent); outline-offset: 2px; }
+  &.jb-button-small { height: 28px; padding: 0 11px; }
+  &.jb-danger:hover { color: light-dark(#b3261e, #ff8a80); }
+  &.jb-primary { background: var(--jb-accent); color: light-dark(#ffffff, #101116); font-weight: 600; }
+  &:disabled { opacity: 0.55; }
+}
+.jb-settings-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.jb-settings-hint { display: block; color: var(--jb-text2); margin-top: 8px; }
+.jb-empty { color: var(--jb-text2); margin: 4px 0; }
+
+/* Text fields: grooves. */
+.jb-input {
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 5px 10px;
+  margin: 0 !important;
+  border-radius: 9px;
+  border: none;
+  background: var(--jb-groove);
+  box-shadow: var(--jb-sunk);
+  color: var(--jb-text);
+  font: inherit;
+  &:focus { outline: 2px solid var(--jb-accent); outline-offset: 0; }
+}
+textarea.jb-input { width: 100%; resize: vertical; }
+.jb-input-port { width: 90px; }
+.jb-code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.92em; tab-size: 2; }
+.jb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  & > span, & > small { color: var(--jb-text2); font-size: 0.92em; }
+}
+.jb-field-block { margin-top: 10px; }
+.jb-field-grid { display: grid; grid-template-columns: 2fr 1fr 1.4fr; gap: 10px; }
+.jb-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.jb-check { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; }
+
+/* A space's icon: its symbol in glass, on a tile of the space's colour (icons.js). */
+.jb-tile-icon {
+  --size: 30px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 28%;
+  background: var(--tile);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
+              inset 0 -1.5px 1px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.28);
+  & img { width: 76%; height: 76%; }
+}
+.jb-spaces-settings, .jb-scripts { display: flex; flex-direction: column; }
+.jb-space-setting, .jb-script-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  border-top: 1px solid var(--jb-edge);
+  &:first-child { border-top: none; }
+}
+.jb-space-title, .jb-script-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  & strong { font-weight: 600; }
+  & small { color: var(--jb-text2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+.jb-proxy-editor, .jb-script-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 12px;
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: var(--jb-groove);
+  box-shadow: var(--jb-sunk);
+
+  &[hidden] { display: none; }
+  & h3 { margin: 0; font-size: 1.05em; }
+}
+.jb-proxy-manual {
+  display: grid;
+  grid-template-columns: 110px 1fr 90px 1fr 1fr;
+  gap: 8px;
+  &[hidden] { display: none; }
+}
+.jb-script-kind {
+  min-width: 34px;
+  color: var(--jb-text2);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* The import. */
+.jb-import-items { margin-top: 4px; }
+.jb-import-results {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  & li { padding: 4px 0; }
+  & li::before { content: "✓ "; color: light-dark(#1f7a4d, #5fd39a); font-weight: 700; }
+  & li.failed::before { content: "✕ "; color: light-dark(#b3261e, #ff8a80); }
+}

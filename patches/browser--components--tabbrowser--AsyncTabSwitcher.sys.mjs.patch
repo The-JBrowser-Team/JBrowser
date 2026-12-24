@@ -1,0 +1,13 @@
+--- a/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs
++++ b/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs
+@@ -937,7 +937,9 @@
+     return !(
+       this.tabbrowser._printPreviewBrowsers.has(browser) ||
+       this.tabbrowser.splitViewBrowsers.includes(browser) ||
+-      lazy.PictureInPicture.isOriginatingBrowser(browser)
++      lazy.PictureInPicture.isOriginatingBrowser(browser) ||
++      // JBrowser: cards on screen on the canvas keep rendering.
++      !!this.window.JBCanvas?.keepsActive(browser)
+     );
+   }
+ 

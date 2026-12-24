@@ -3,14 +3,43 @@
 All notable changes to JBrowser. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/) (`major.minor.patch`).
 
-Each release section below becomes the release notes on GitHub (see [docs/RELEASING.md](docs/RELEASING.md)).
+Each release section below becomes the release notes on GitHub.
 
-## [Unreleased]
+## [3.0.0] - 2026-12-24
+
+JBrowser now runs on Firefox. It's a new program, built from Firefox ESR 153.9.0, with the canvas, the spaces and the
+Lazy Toolbar you know.
+
+### Added
+- **Firefox's engine**, with its sandbox, password manager, developer tools and security fixes.
+- **Extensions**, from Mozilla's add-on store.
+- **uBlock Origin** in the box, in place of JBrowser's own blocker, with Firefox's strict tracking protection.
+- **A Gallery that moves.** The cards shrink into their places, and the one you choose grows back.
+- **Live stacks.** Drop a card above or below another; up to three share a column.
+- **A shortcut sheet** (<kbd>Ctrl</kbd> <kbd>/</kbd>) and a new card page, if you prefer one to the Lazy Toolbar.
+- **A portable zip** beside the setup file.
 
 ### Changed
+- **Windows' own glass.** Acrylic by default, Mica or a solid colour if you like, with 3D frosted plates on top.
 - **A new logo.** Two pages of frosted glass side by side, and the gap between them is the J.
-- **A new website**, with a working model of JBrowser you can pull apart, resize and stack, and a search over the
-  whole documentation.
+- **Spaces** are icons at the bottom of the sidebar. Incognito is a window of its own, always black.
+- **Installs for everyone on the PC**, in Program Files, so Windows asks for permission.
+- **Updates** show as a button when there's a new version. JBrowser doesn't install them by itself yet.
+- **A new website**, with a working model of JBrowser you can pull apart, resize and stack, and a search over the whole
+  documentation.
+
+### Coming from JBrowser 2
+- **Beside, not over.** JBrowser 3 installs next to JBrowser 2 and doesn't touch it. JBrowser 2 doesn't install it by
+  itself; download it from [jbrowser.app](https://jbrowser.app/download/).
+- **Bring everything along.** The welcome, or *Settings › JBrowser › Import*, takes over your spaces with their proxies,
+  open cards, bookmarks, history, favourites, passwords, user scripts and settings. You'll have to sign in to sites
+  again.
+- **JBrowser 2 gets no more updates**, and that includes security fixes for its engine.
+
+### Not there yet
+- The setup file isn't code-signed, so Windows may warn about it.
+- Firefox's own phishing and malware warnings need a key from Google that JBrowser doesn't have. uBlock Origin's lists
+  and Quad9 do that job for now.
 
 ## [2.0.3] - 2026-10-05
 

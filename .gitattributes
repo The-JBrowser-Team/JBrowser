@@ -1,13 +1,17 @@
-# Normalise text files to LF in the repository; Git converts them for your editor as needed.
+# Text is LF in the repository; Git converts it for your editor.
 * text=auto eol=lf
 
-# Windows-only files keep CRLF so PowerShell, Inno Setup and the version resource read them natively.
-*.ps1  text eol=crlf
-*.iss  text eol=crlf
-tools/version_info.txt text eol=crlf
+# JBrowser's files and patches stay byte for byte: patches must fit Mozilla's sources exactly, on any machine.
+src/**      -text
+patches/**  -text
 
-# Binary assets
-*.ico  binary
-*.png  binary
-*.wav  binary
-*.mp3  binary
+# Windows-only files keep CRLF.
+*.ps1  text eol=crlf
+*.cmd  text eol=crlf
+
+*.ico   binary
+*.png   binary
+*.webp  binary
+*.jpg   binary
+*.woff  binary
+*.ttf   binary

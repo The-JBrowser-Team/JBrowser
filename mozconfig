@@ -1,0 +1,37 @@
+# JBrowser on Gecko: build configuration.
+ac_add_options --enable-application=browser
+# Fetch Mozilla's own compilers and tools (clang, cbindgen, nasm, ...) into ~/.mozbuild. Source archives of
+# release versions turn this off by default.
+ac_add_options --enable-bootstrap
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-jbrowser
+
+# An optimised release-style build, without the test suites (much faster to build).
+ac_add_options --enable-optimize
+ac_add_options --disable-debug
+ac_add_options --disable-tests
+
+# Speed: the same profile-guided and link-time optimisation Firefox itself ships with. The profile is Mozilla's own
+# for this exact ESR release (dev/fetch_pgo.ps1 puts it in C:\mozilla-source\pgo). JB_FAST_BUILD=1 leaves both
+# out, for quicker full builds while working on C++.
+if test -z "$JB_FAST_BUILD" -a -f /c/mozilla-source/pgo/merged.profdata; then
+  ac_add_options --enable-profile-use=cross
+  ac_add_options --with-pgo-profile-path=C:/mozilla-source/pgo/merged.profdata
+  ac_add_options --with-pgo-jarlog=C:/mozilla-source/pgo/en-US.log
+  # Not "cross": the linker is Mozilla's clang 21, which can't read what a newer Rust (LLVM 22 and up) writes.
+  ac_add_options --enable-lto=thin
+fi
+
+# Our own name and look: jbrowser.exe, JBrowser's branding, its own profile folder and remoting name, so it
+# never touches or talks to an installed Firefox.
+ac_add_options --with-branding=browser/branding/jbrowser
+ac_add_options --with-app-name=jbrowser
+ac_add_options --with-app-basename=JBrowser
+
+# No Mozilla crash reporting (a fork can't send crash reports to Mozilla's servers).
+ac_add_options --disable-crashreporter
+
+# None of Firefox's background helpers: the default browser agent (a scheduled task that reports to Mozilla), the
+# Mozilla Maintenance Service (a Windows service for silent updates) and the background update agent.
+ac_add_options --disable-default-browser-agent
+ac_add_options --disable-maintenance-service
+ac_add_options --disable-update-agent

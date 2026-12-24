@@ -226,7 +226,7 @@
 .home h2 { text-wrap: balance; }
 .real h2, .alone h2, .get h2 { margin: 0; font-size: clamp(32px, 4.4vw, 54px); }
 .real .lead { min-height: 1.6em; }
-.deck { position: relative; aspect-ratio: 2392 / 1491; margin-top: 84px; perspective: 1500px; border-radius: 16px; outline-offset: 12px; cursor: zoom-in; touch-action: pan-y; }
+.deck { position: relative; aspect-ratio: 2878 / 1798; margin-top: 84px; perspective: 1500px; border-radius: 16px; outline-offset: 12px; cursor: zoom-in; touch-action: pan-y; }
 .pane { position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: var(--thick); cursor: inherit;
   transform: translate3d(0, calc(var(--i) * -56px), calc(var(--i) * -110px)); transition: transform .75s var(--spring), opacity .35s, filter .4s; }
 .pane img { display: block; width: 100%; height: 100%; object-fit: cover; }

@@ -1,7 +1,6 @@
 # Builds the website with tools/build_site.py and publishes it with GitHub Pages:
-# on pushes to main that touch the site, the docs, the changelog or the code, and when started by hand or
-# by tools/release.ps1 after publishing a release (so the download buttons and the documentation versions
-# follow at once). There is no release trigger: a release event runs on its tag, and the github-pages
+# on pushes to main that touch the site, the docs or the changelog, and when started by hand after publishing a
+# release (so the download buttons and the documentation versions follow at once). There is no release trigger: a release event runs on its tag, and the github-pages
 # environment only deploys from main.
 name: Website
 
@@ -13,7 +12,7 @@ on:
       - "tools/build_site.py"
       - "requirements-site.txt"
       - "CHANGELOG.md"
-      - "jbrowser/**"
+      - "src/browser/app/profile/jbrowser.js"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

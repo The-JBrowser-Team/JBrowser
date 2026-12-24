@@ -88,7 +88,7 @@
       .then(function (rel) {
         var info = null;
         (rel.assets || []).forEach(function (a) {
-          var m = /^JBrowser-Setup-(\d+\.\d+\.\d+)\.exe$/i.exec(a.name);
+          var m = /^JBrowser-(\d+\.\d+\.\d+)-Setup\.exe$/i.exec(a.name);
           if (m) info = { version: m[1], url: a.browser_download_url, name: a.name, size: a.size, page: rel.html_url };
         });
         if (!info) throw new Error("no installer in the latest release");

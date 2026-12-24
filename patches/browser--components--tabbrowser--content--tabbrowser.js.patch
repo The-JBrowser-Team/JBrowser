@@ -1,0 +1,13 @@
+--- a/browser/components/tabbrowser/content/tabbrowser.js
++++ b/browser/components/tabbrowser/content/tabbrowser.js
+@@ -8036,7 +8036,9 @@
+         (aBrowser == this.selectedBrowser && !document.hidden) ||
+         this._printPreviewBrowsers.has(aBrowser) ||
+         this.PictureInPicture.isOriginatingBrowser(aBrowser) ||
+-        this.splitViewBrowsers.includes(aBrowser)
++        this.splitViewBrowsers.includes(aBrowser) ||
++        // JBrowser: cards on screen on the canvas keep rendering.
++        !!window.JBCanvas?.keepsActive(aBrowser)
+       );
+     }
+ 

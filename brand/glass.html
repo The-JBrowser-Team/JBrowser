@@ -1,0 +1,389 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>JBrowser glass</title>
+<!-- JBrowser's frosted glass, path traced. The mark is two pages side by side, cut from slabs of frosted glass, on a
+     blue plate; the J is the gap between them. brand/render.py opens this page in a headless JBrowser, waits for it
+     and saves the picture. The address says what to draw: ?size=1024&spp=600&yaw=-16&pitch=10 for the mark,
+     &path=<SVG path on a 24-unit grid> for any other outline cut from the same glass, and &matte=1 for glass that is
+     really transparent (rendered over a dark and a light ground, and solved for colour and opacity). -->
+<style>html,body{margin:0;background:#888}canvas{display:block}</style>
+<canvas id="c"></canvas>
+<script id="trace" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D uPrev;
+uniform vec2 uRes;
+uniform int uFrame;
+uniform vec4 uView;        // yaw, pitch (radians), half height of the view, x shift
+uniform int uLook;         // 0 colour, 1 incognito (smoked glass)
+uniform int uParts;        // 0 the whole mark, 1 only the two pages
+uniform vec3 uPlate;       // the plate behind the pages
+uniform vec3 uWarm;        // the light behind the right page (black: none)
+uniform float uGlow;
+uniform sampler2D uSdf;    // another outline, as distances (uShape 1)
+uniform int uShape;
+uniform float uGround;     // matte: the light behind the glass (below 0: the studio)
+uniform vec4 uPolish;      // roughness of reflections, of light passing through; milkiness; key light
+out vec4 outColor;
+
+uint seed;
+uint pcg() { uint s = seed; seed = s * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }
+float rnd() { return float(pcg()) / 4294967296.0; }
+
+float smax(float a, float b, float k) { float h = max(k - abs(a - b), 0.0) / k; return max(a, b) + h * h * k * 0.25; }
+
+// ---- outlines (y up, the mark spans -1..1)
+float square(vec2 p, float r) { vec2 q = abs(p) - 1.0 + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+// The J's centre line: down the stem, round the bowl, out to the left. Its exact distance, below zero on the left
+// page's side, so the gap has one width all the way and the bevels follow it without a seam.
+uniform float uGap;         // half the width of the J
+uniform float uDepth;       // half the thickness of a page
+const vec2 BOWL = vec2(-0.143, -0.214);
+const float RM = 0.42, STEM = 0.277, EXIT = -0.277;
+float seg(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0.0, 1.0)); }
+float centre(vec2 p) {
+  float xe = BOWL.x - sqrt(RM * RM - (EXIT - BOWL.y) * (EXIT - BOWL.y));
+  vec2 q = p - BOWL, e = vec2(xe, EXIT) - BOWL;
+  bool onArc = q.y < 0.0 && !(q.x < 0.0 && q.y / q.x < e.y / e.x);
+  float d = onArc ? abs(length(q) - RM) : min(length(p - vec2(STEM, BOWL.y)), length(p - vec2(xe, EXIT)));
+  d = min(d, min(seg(p, vec2(STEM, BOWL.y), vec2(STEM, 4.0)), seg(p, vec2(xe, EXIT), vec2(-4.0, EXIT))));
+  bool left = (p.x < STEM && p.y > BOWL.y) || (p.x < BOWL.x && p.y > EXIT) || length(q) < RM;
+  return left ? -d : d;
+}
+float leftPage(vec2 p) { return smax(square(p, 0.46), centre(p) + uGap, 0.10); }
+float rightPage(vec2 p) {
+  float d = -centre(p) + uGap;
+  if (p.x < -0.24) d = smax(p.y - EXIT + uGap, RM - length(p - BOWL) + uGap, 0.16);   // the tip, rounded
+  return smax(square(p, 0.46), d, 0.10);
+}
+float slab(float d2, float z, float h, float r) {
+  vec2 w = vec2(d2 + r, abs(z) - h + r);
+  return min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - r;
+}
+float glyph(vec2 p) {
+  vec2 q = clamp(p, -1.24, 1.24);
+  return texture(uSdf, q / 2.5 + 0.5).r + length(p - q);
+}
+float pages(vec3 p) {
+  if (uShape == 1) return slab(glyph(p.xy), p.z, uDepth, 0.09);
+  float a = slab(leftPage(p.xy), p.z + 0.17 - uDepth, uDepth, 0.10);
+  float b = slab(rightPage(p.xy), p.z + 0.17 - uDepth, uDepth, 0.10);
+  return min(a, b);
+}
+float plate(vec3 p) { return slab(square(p.xy, 0.46), p.z + 0.43, 0.14, 0.08); }
+float lamp(vec3 p) { return length(p - vec3(0.62, -0.62, -0.23)) - 0.13; }
+
+vec2 scene(vec3 p) {                         // distance, material (1 page glass, 2 plate, 3 lamp)
+  vec2 r = vec2(pages(p), 1.0);
+  if (uParts == 0) {
+    float d = plate(p);
+    if (d < r.x) r = vec2(d, 2.0);
+  }
+  return r;
+}
+vec3 normalAt(vec3 p) {
+  const vec2 e = vec2(0.0008, -0.0008);
+  return normalize(e.xyy * scene(p + e.xyy).x + e.yyx * scene(p + e.yyx).x + e.yxy * scene(p + e.yxy).x + e.xxx * scene(p + e.xxx).x);
+}
+
+// ---- the studio: one big soft light above on the left, a long strip on the right, a dim room
+float box(vec3 d, vec3 c, vec2 s, float soft) {
+  vec3 f = normalize(c), r = normalize(cross(vec3(0, 1, 0), f)), u = cross(f, r);
+  float z = dot(d, f);
+  if (z <= 0.0) return 0.0;
+  vec2 q = abs(vec2(dot(d, r), dot(d, u)) / z) - s;
+  return smoothstep(soft, -soft, max(q.x, q.y));
+}
+vec3 env(vec3 d) {
+  vec3 c = mix(vec3(0.20, 0.22, 0.27), vec3(0.62, 0.68, 0.80), smoothstep(-0.6, 0.9, d.y));
+  c += vec3(1.0, 0.985, 0.96) * uPolish.w * box(d, vec3(-0.75, 1.0, 0.95), vec2(0.62, 0.42), 0.08);
+  c += vec3(0.86, 0.93, 1.0) * 5.0 * box(d, vec3(1.35, 0.15, 0.55), vec2(0.10, 1.10), 0.05);
+  c += vec3(0.75, 0.85, 1.0) * 1.6 * box(d, vec3(0.1, -0.35, 1.0), vec2(0.8, 0.25), 0.25);
+  return uLook == 1 ? c * vec3(0.80, 0.84, 0.92) : c;
+}
+
+vec3 cosine(vec3 n) {
+  float a = 6.2831853 * rnd(), z = 2.0 * rnd() - 1.0, s = sqrt(1.0 - z * z);
+  return normalize(n + vec3(s * cos(a), s * sin(a), z) * 0.9995);
+}
+vec3 sphereDir() { float a = 6.2831853 * rnd(), z = 2.0 * rnd() - 1.0, s = sqrt(1.0 - z * z); return vec3(s * cos(a), s * sin(a), z); }
+vec3 micro(vec3 n, float rough) {
+  float a = rough * rough, u = rnd(), ph = 6.2831853 * rnd();
+  float ct = sqrt((1.0 - u) / (1.0 + (a * a - 1.0) * u)), st = sqrt(max(0.0, 1.0 - ct * ct));
+  vec3 t = normalize(abs(n.x) > 0.5 ? cross(n, vec3(0, 1, 0)) : cross(n, vec3(1, 0, 0))), b = cross(n, t);
+  return normalize(t * st * cos(ph) + b * st * sin(ph) + n * ct);
+}
+float fresnel(float c, float eta) {           // eta = n1 / n2
+  float s2 = eta * eta * (1.0 - c * c);
+  if (s2 >= 1.0) return 1.0;
+  float ct = sqrt(1.0 - s2);
+  float a = (eta * c - ct) / (eta * c + ct), b = (c - eta * ct) / (c + eta * ct);
+  return 0.5 * (a * a + b * b);
+}
+
+vec4 trace(vec3 ro, vec3 rd) {
+  vec3 thr = vec3(1.0), sum = vec3(0.0);
+  bool inside = false, first = true;
+  float alpha = 1.0;
+  float sigmaS = uLook == 1 ? 1.5 : uPolish.z;                                    // how milky the glass is
+  vec3 sigmaA = uLook == 1 ? vec3(1.55, 1.50, 1.40) : vec3(0.34, 0.16, 0.05);  // what it swallows (ice: a little red)
+  float polish = uPolish.x, frost = uPolish.y;                                // the skin is polished, the light through it isn't
+  for (int b = 0; b < 26; b++) {
+    float t = 0.0, m = 0.0;
+    bool hit = false;
+    float limit = inside ? -log(max(1e-6, 1.0 - rnd())) / sigmaS : 12.0;
+    for (int i = 0; i < 110; i++) {
+      vec3 p = ro + rd * t;
+      vec2 s = inside ? vec2(-pages(p), 1.0) : scene(p);
+      if (s.x < 0.0006) { hit = true; m = s.y; break; }
+      t += s.x;
+      if (t > limit) break;
+    }
+    if (inside && !hit) {                                                   // scattered inside the glass
+      thr *= exp(-sigmaA * limit);
+      ro += rd * limit;
+      vec3 d = sphereDir();
+      rd = normalize(mix(d, rd, 0.45 * rnd()));
+    } else if (!hit) {
+      if (first) alpha = 0.0; else sum += thr * (uGround >= 0.0 && rd.z < 0.0 ? vec3(uGround) : env(rd));
+      break;
+    } else {
+      vec3 p = ro + rd * t, n = normalAt(p);
+      if (inside) thr *= exp(-sigmaA * t);
+      if (m == 1.0) {
+        vec3 nn = inside ? -n : n, h = micro(nn, polish);
+        if (dot(h, -rd) <= 0.0) h = nn;
+        float eta = inside ? 1.46 : 1.0 / 1.46;
+        float f = fresnel(clamp(dot(-rd, h), 0.0, 1.0), eta);
+        if (rnd() >= f) { h = micro(nn, frost); if (dot(h, -rd) <= 0.0) h = nn; f = 0.0; } else f = 1.0;
+        if (f > 0.5) {
+          rd = reflect(rd, h);
+          if (dot(rd, nn) < 0.0) rd = reflect(rd, nn);
+          ro = p + nn * 0.0020;
+        } else {
+          vec3 q = refract(rd, h, eta);
+          if (dot(q, q) < 0.5) { rd = reflect(rd, nn); ro = p + nn * 0.0020; }
+          else { if (dot(q, nn) > 0.0) q = reflect(q, nn); rd = normalize(q); ro = p - nn * 0.0020; inside = !inside; }
+        }
+      } else {                                                              // the plate: satin colour under a thin coat
+        vec3 h = micro(n, 0.30);
+        float f = fresnel(clamp(dot(-rd, h), 0.0, 1.0), 1.0 / 1.5);
+        if (rnd() < f) {
+          rd = reflect(rd, h);
+          if (dot(rd, n) < 0.0) break;
+        } else {
+          // A warm light rests on the plate, low on the right: seen only through the right page.
+          float w = smoothstep(0.80, 0.0, length((p.xy - vec2(0.66, -0.66)) * vec2(1.0, 1.0)));
+          vec3 albedo = mix(uPlate, uWarm, w * w * 0.95 * uGlow);
+          sum += thr * uWarm * w * w * 1.15 * uGlow;
+          thr *= albedo;
+          rd = cosine(n);
+        }
+        ro = p + n * 0.0020;
+      }
+    }
+    first = false;
+    float k = max(thr.r, max(thr.g, thr.b));
+    if (b > 5) { if (rnd() > k) break; thr /= max(k, 0.05); }
+  }
+  return vec4(min(sum, vec3(14.0)), alpha);
+}
+
+void main() {
+  uvec2 px = uvec2(gl_FragCoord.xy);
+  seed = px.x * 1973u + px.y * 9277u + uint(uFrame) * 26699u + 1u;
+  pcg(); pcg();
+  vec2 uv = (gl_FragCoord.xy + vec2(rnd(), rnd()) - 0.5) / uRes * 2.0 - 1.0;
+  uv.x *= uRes.x / uRes.y;
+  float dist = 7.0;
+  vec3 target = vec3(uv.x * uView.z + uView.w, uv.y * uView.z, 0.0), eye = vec3(uView.w * 0.0, 0.0, dist);
+  float cy = cos(uView.x), sy = sin(uView.x), cx = cos(uView.y), sx = sin(uView.y);
+  mat3 rot = mat3(cy, 0, -sy, 0, 1, 0, sy, 0, cy) * mat3(1, 0, 0, 0, cx, sx, 0, -sx, cx);
+  vec3 ro = rot * eye, rd = rot * normalize(target - eye);
+  vec4 c = trace(ro + rd * 3.5, rd);
+  if (any(isnan(c)) || any(isinf(c))) c = vec4(0.0, 0.0, 0.0, c.a);
+  vec4 prev = texelFetch(uPrev, ivec2(px), 0);
+  outColor = uFrame == 0 ? vec4(c.rgb * c.a, c.a) : prev + vec4(c.rgb * c.a, c.a);
+}
+</script>
+<script id="show" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+uniform sampler2D uSum;
+uniform float uCount, uExposure;
+out vec4 outColor;
+vec3 film(vec3 x) {                       // a soft shoulder, colours kept
+  x *= uExposure;
+  float peak = max(x.r, max(x.g, x.b));
+  float mapped = peak * (1.0 + peak / 9.0) / (1.0 + peak);
+  vec3 c = x * (mapped / max(peak, 1e-4)) ;
+  float white = smoothstep(0.72, 1.35, mapped);
+  return mix(c, vec3(mapped), white * 0.5) * 1.32;
+}
+void main() {
+  vec4 s = texelFetch(uSum, ivec2(gl_FragCoord.xy), 0) / uCount;
+  vec3 c = s.a > 0.0 ? s.rgb / s.a : vec3(0.0);
+  c = clamp(film(c), 0.0, 1.0);
+  c = mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+  outColor = vec4(c * s.a, s.a);
+}
+</script>
+<script>
+"use strict";
+const q = new URLSearchParams(location.search);
+const num = (k, d) => q.has(k) ? parseFloat(q.get(k)) : d;
+const rgb = (k, d) => (q.get(k) || d).split(",").map(Number);
+const W = num("size", 512), H = num("height", W), SPP = num("spp", 200);
+const canvas = document.getElementById("c");
+canvas.width = W; canvas.height = H;
+const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false });
+gl.getExtension("EXT_color_buffer_float");
+const program = id => {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}"],
+                             [gl.FRAGMENT_SHADER, document.getElementById(id).textContent]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { window.failed = gl.getShaderInfoLog(s); throw new Error(window.failed); }
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  return p;
+};
+const trace = program("trace"), show = program("show");
+const target = () => {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, W, H);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const f = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  return { t, f };
+};
+// Another outline: drawn large, then turned into distances to its edge (Felzenszwalb and Huttenlocher).
+const outline = path => {
+  const N = 512, c = new OffscreenCanvas(N, N).getContext("2d", { willReadFrequently: true });
+  c.setTransform(N / 2.5 / 10.6, 0, 0, N / 2.5 / 10.6, N / 2 - 12 * N / 2.5 / 10.6, N / 2 - 12 * N / 2.5 / 10.6);
+  c.fill(new Path2D(path), "evenodd");
+  const alpha = c.getImageData(0, 0, N, N).data;
+  const field = inside => {
+    const g = new Float64Array(N * N);
+    for (let i = 0; i < N * N; i++) g[i] = (alpha[i * 4 + 3] > 127) == inside ? 0 : 1e9;
+    const line = new Float64Array(N), v = new Int32Array(N), z = new Float64Array(N + 1);
+    const pass = (at, stride) => {
+      for (let i = 0; i < N; i++) line[i] = g[at + i * stride];
+      let k = 0; v[0] = 0; z[0] = -1e18; z[1] = 1e18;
+      for (let i = 1; i < N; i++) {
+        let s;
+        do { const r = v[k]; s = (line[i] + i * i - line[r] - r * r) / (2 * i - 2 * r); } while (s <= z[k] && --k > -1);
+        k++; v[k] = i; z[k] = s; z[k + 1] = 1e18;
+      }
+      for (let i = 0, j = 0; i < N; i++) { while (z[j + 1] < i) j++; g[at + i * stride] = line[v[j]] + (i - v[j]) ** 2; }
+    };
+    for (let x = 0; x < N; x++) pass(x, N);
+    for (let y = 0; y < N; y++) pass(y * N, 1);
+    return g;
+  };
+  const out = field(true), into = field(false), d = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x;
+    d[(N - 1 - y) * N + x] = (Math.sqrt(out[i]) - Math.sqrt(into[i]) + (alpha[i * 4 + 3] > 127 ? 0.5 : -0.5)) * 2.5 / N;
+  }
+  gl.getExtension("OES_texture_float_linear");
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, N, N, 0, gl.RED, gl.FLOAT, d);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+                        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return t;
+};
+const sdf = q.has("path") ? outline(q.get("path")) : null;
+const MATTE = q.has("matte"), GROUNDS = MATTE ? [0.03, 0.5] : [-1], sums = [];
+let a = target(), b = target(), frame = 0;
+const u = (p, n) => gl.getUniformLocation(p, n);
+const TILE = 256;                           // small draws keep Windows' GPU watchdog calm
+gl.enable(gl.SCISSOR_TEST);
+gl.viewport(0, 0, W, H);
+const t0 = performance.now();
+function step() {
+  const until = performance.now() + 60;
+  gl.useProgram(trace);
+  gl.uniform2f(u(trace, "uRes"), W, H);
+  gl.uniform4f(u(trace, "uView"), num("yaw", 0) * Math.PI / 180, num("pitch", 0) * Math.PI / 180, num("view", 1.08), num("shift", 0));
+  gl.uniform1i(u(trace, "uLook"), q.get("look") == "dark" ? 1 : 0);
+  gl.uniform1i(u(trace, "uParts"), q.get("parts") == "pages" || sdf || MATTE ? 1 : 0);
+  gl.uniform3f(u(trace, "uPlate"), ...rgb("plate", "0.012,0.070,0.72"));
+  gl.uniform3f(u(trace, "uWarm"), ...rgb("warm", "1.0,0.23,0.05"));
+  gl.uniform1f(u(trace, "uGlow"), num("glow", 0));
+  gl.uniform1f(u(trace, "uGround"), GROUNDS[sums.length]);
+  gl.uniform1i(u(trace, "uShape"), sdf ? 1 : 0);
+  gl.uniform1i(u(trace, "uSdf"), 1);
+  if (sdf) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sdf); gl.activeTexture(gl.TEXTURE0); }
+  gl.uniform1f(u(trace, "uGap"), num("gap", 0.142));
+  gl.uniform1f(u(trace, "uDepth"), num("depth", 0.21));
+  gl.uniform4f(u(trace, "uPolish"), num("polish", 0.16), num("frost", 0.42), num("milk", 4.2), num("key", 12));
+  do {
+    gl.uniform1i(u(trace, "uFrame"), frame);
+    gl.bindTexture(gl.TEXTURE_2D, a.t);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, b.f);
+    for (let y = 0; y < H; y += TILE) for (let x = 0; x < W; x += TILE) {
+      gl.scissor(x, y, TILE, TILE);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    [a, b] = [b, a];
+    frame++;
+    gl.finish();
+  } while (frame < SPP && performance.now() < until);
+  window.progress = frame;
+  if (frame < SPP) { setTimeout(step, 0); return; }
+  if (MATTE) {
+    const px = new Float32Array(W * H * 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, a.f);
+    gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, px);
+    sums.push(px);
+    frame = 0;
+    if (sums.length < GROUNDS.length) { setTimeout(step, 0); return; }
+    matte();
+    window.took = Math.round(performance.now() - t0);
+    window.done = true;
+    return;
+  }
+  gl.scissor(0, 0, W, H);
+  gl.useProgram(show);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, a.t);
+  gl.uniform1f(u(show, "uCount"), frame);
+  gl.uniform1f(u(show, "uExposure"), num("exposure", 1.0));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  window.took = Math.round(performance.now() - t0);
+  window.done = true;
+}
+// The same picture over two grounds gives, for each pixel, how opaque the glass is and what colour it adds.
+function matte() {
+  const film = c => {
+    c = c.map(x => x * num("exposure", 1));
+    const peak = Math.max(...c, 1e-4), mapped = peak * (1 + peak / 9) / (1 + peak);
+    const w = Math.min(1, Math.max(0, (mapped - 0.72) / 0.63)), white = w * w * (3 - 2 * w) * 0.5;
+    return c.map(x => {
+      const v = Math.min(1, Math.max(0, (x * mapped / peak * (1 - white) + mapped * white) * 1.32));
+      return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+    });
+  };
+  const ground = GROUNDS.map(g => film([g, g, g])[0]);
+  const out = document.createElement("canvas");
+  out.width = W; out.height = H; out.id = "c";
+  const cx = out.getContext("2d"), img = cx.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, o = ((H - 1 - y) * W + x) * 4, cover = sums[0][i + 3] / SPP;
+    if (cover <= 0) continue;
+    const [k, w] = sums.map(s => film([0, 1, 2].map(n => s[i + n] / s[i + 3])));
+    const through = Math.min(0.96, Math.max(0, (w[0] + w[1] + w[2] - k[0] - k[1] - k[2]) / 3 / (ground[1] - ground[0])));
+    for (let n = 0; n < 3; n++) img.data[o + n] = Math.round(255 * Math.min(1, Math.max(0, (k[n] - through * ground[0]) / (1 - through))));
+    img.data[o + 3] = Math.round(255 * cover * (1 - through));
+  }
+  cx.putImageData(img, 0, 0);
+  canvas.replaceWith(out);
+}
+step();
+</script>

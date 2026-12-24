@@ -1,0 +1,9 @@
+--- a/browser/installer/package-manifest.in
++++ b/browser/installer/package-manifest.in
+@@ -465,3 +465,6 @@
+ #if defined(BUILT_BY_MOZILLA)
+ @RESPATH@/distribution/*
+ #endif
++
++; JBrowser: the extensions JBrowser comes with (uBlock Origin)
++@RESPATH@/distribution/extensions/*

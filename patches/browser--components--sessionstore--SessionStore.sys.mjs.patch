@@ -1,0 +1,14 @@
+--- a/browser/components/sessionstore/SessionStore.sys.mjs
++++ b/browser/components/sessionstore/SessionStore.sys.mjs
+@@ -223,6 +223,11 @@
+  * @namespace SessionStore
+  */
+ export var SessionStore = {
++  // JBrowser: load a restored card as soon as it's on screen (jbrowser/canvas.js), not only when it's selected.
++  maybeRestoreTabContent(aTab) {
++    SessionStoreInternal.maybeRestoreTabContent(aTab);
++  },
++
+   get logger() {
+     return SessionStoreInternal._log;
+   },

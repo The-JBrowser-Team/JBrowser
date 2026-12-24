@@ -1,0 +1,12 @@
+--- a/browser/components/preferences/config/about-firefox.mjs
++++ b/browser/components/preferences/config/about-firefox.mjs
+@@ -198,7 +198,8 @@
+ Preferences.addSetting({
+   id: "updateAppInfo",
+   getControlConfig(config) {
+-    let version = AppConstants.MOZ_APP_VERSION_DISPLAY;
++    // JBrowser's own version; the engine's is on JBrowser's settings page and in about:support.
++    let version = Services.prefs.getStringPref("jbrowser.version", AppConstants.MOZ_APP_VERSION_DISPLAY);
+     let distribution;
+     let distributionId;
+     let releaseNotesURL = "";

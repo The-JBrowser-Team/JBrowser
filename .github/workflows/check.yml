@@ -1,0 +1,72 @@
+# Checks every push: JBrowser's patches still apply to the pinned Firefox ESR source archive, JBrowser's own scripts
+# parse, and the website builds without a broken link. (Full builds run locally: a Firefox build needs more time and disk than a hosted runner has.)
+name: Check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  patches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Firefox version
+        id: ff
+        run: echo "version=$(tr -d '[:space:]' < FIREFOX_VERSION)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the source archive
+        uses: actions/cache@v4
+        with:
+          path: firefox-src.tar.xz
+          key: firefox-src-${{ steps.ff.outputs.version }}
+
+      - name: Download and verify Mozilla's source archive
+        run: |
+          v="${{ steps.ff.outputs.version }}"
+          base="https://archive.mozilla.org/pub/firefox/releases/$v"
+          if [ ! -f firefox-src.tar.xz ]; then
+            curl -sSfL -o firefox-src.tar.xz "$base/source/firefox-$v.source.tar.xz"
+          fi
+          curl -sSfL -o SHA512SUMS "$base/SHA512SUMS"
+          want=$(grep " source/firefox-$v.source.tar.xz$" SHA512SUMS | cut -d' ' -f1)
+          echo "$want  firefox-src.tar.xz" | sha512sum -c -
+
+      - name: Extract
+        run: |
+          mkdir -p "$RUNNER_TEMP/tree"
+          tar -xf firefox-src.tar.xz -C "$RUNNER_TEMP/tree" --strip-components=1
+
+      - name: Apply JBrowser's files and patches
+        env:
+          JB_TREE: ${{ runner.temp }}/tree
+          JB_PRISTINE: ${{ runner.temp }}/pristine
+        run: python3 jb.py apply
+
+      - name: JBrowser's scripts parse
+        run: |
+          for f in $(find src -name '*.js' -o -name '*.mjs'); do
+            node --check "$f" || exit 1
+          done
+          python3 -m py_compile jb.py tests/*.py tools/*.py brand/*.py dev/*.py
+
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0         # every tag: each release gets its own documentation
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-site.txt
+      - run: python -m pip install -r requirements-site.txt
+      - name: Build it, and fail on a broken link
+        run: python tools/build_site.py --out _site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          JBROWSER_SITE_URL: https://jbrowser.app/

@@ -8,14 +8,14 @@ The site has four parts:
 * ``docs/<version>/``: the developer documentation of every release since 1.4.0, plus
   ``docs/main/`` (the development branch) and ``docs/latest/`` (the newest release again).
 
-The hand-written documentation lives in ``site/docs`` as Markdown, in the order given by
-``site/docs/nav.json``. A page can differ between versions::
+The documentation lives in ``site/docs`` as Markdown, in the order given by ``site/docs/nav.json``. JBrowser 1 and 2
+(on Qt) were another program: their documentation is ``site/docs-2``. A page can differ between versions::
 
     <!-- if >= 1.5.0 -->  ...  <!-- elif == 1.4.1 -->  ...  <!-- else -->  ...  <!-- endif -->
 
 and its front matter can limit it to some versions (``since: 1.5.0``, ``until: 1.4.1``,
-``only: main``). The references (settings, commands, shortcuts, command line, data files and
-the Python API) are generated from each version's own source code, read from its git tag.
+``only: main``). The references are generated from each version's own source code, read from its git tag: settings and
+commands for JBrowser 3, and also the command line, data files and Python API for older ones.
 
 Usage, from the repository folder::
 
@@ -25,8 +25,7 @@ Usage, from the repository folder::
     python tools/build_site.py --offline    # don't ask the GitHub API for release sizes and dates
 
 It needs ``pip install -r requirements-site.txt`` (Markdown and Pygments). The GitHub Pages
-workflow (.github/workflows/pages.yml) runs it on pushes to main, and tools/release.ps1 starts it
-after every release.
+workflow (.github/workflows/pages.yml) runs it on pushes to main and after every release.
 """
 from __future__ import annotations
 
@@ -63,8 +62,15 @@ except ImportError:  # pragma: no cover - explained to the user
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "site"
 DOCS_SRC = SRC / "docs"
+DOCS_QT = SRC / "docs-2"         # JBrowser 1 and 2
+GECKO = (3, 0, 0)                # the first version on Firefox's engine
+REPO = "The-JBrowser-Team/JBrowser"
+YOUTUBE = "https://www.youtube.com/@TheJBrowserTeam"
+TEAM = "The JBrowser Team"
+PREFS = "src/browser/app/profile/jbrowser.js"      # JBrowser 3's default settings, with its version
 TEMPLATES = SRC / "templates"
 STATIC = SRC / "static"
+BRANDING = ROOT / "src/browser/branding/jbrowser"
 OLDEST_DOCS = (1, 4, 0)          # the first version published on GitHub
 VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 
@@ -109,16 +115,15 @@ def version_tuple(text: str) -> tuple[int, int, int] | None:
     return (int(m[1]), int(m[2]), int(m[3])) if m else None
 
 
-def identity(source: str) -> dict:
-    """Constants from jbrowser/__init__.py: __version__, GITHUB_REPO, APP_NAME, COMPANY."""
-    out = {}
-    for node in ast.parse(source).body:
-        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
-            try:
-                out[node.targets[0].id] = ast.literal_eval(node.value)
-            except ValueError:
-                pass
-    return out
+def setup_name(number: tuple[int, int, int]) -> str:
+    """The installer's file name. (JBrowser 2's updater runs any "JBrowser-Setup-X.Y.Z.exe" of the newest release with
+    options JBrowser 3's installer doesn't know, so JBrowser 3's has another name.)"""
+    n = ".".join(map(str, number))
+    return f"JBrowser-{n}-Setup.exe" if number >= GECKO else f"JBrowser-Setup-{n}.exe"
+
+
+def docs_source(number: tuple[int, int, int]) -> Path:
+    return DOCS_SRC if number >= GECKO else DOCS_QT
 
 
 # ------------------------------------------------------------------------------ git access
@@ -226,8 +231,8 @@ class Version:
 def discover_versions(git: str | None) -> list[Version]:
     """Every release tag from OLDEST_DOCS on (newest first), then main."""
     work = Tree(git, None)
-    ident = identity(work.read("jbrowser/__init__.py") or "")
-    main_number = version_tuple(ident.get("__version__", "0.0.0")) or (0, 0, 0)
+    found = re.search(r'pref\("jbrowser\.version", "([\d.]+)"\)', work.read(PREFS) or "")
+    main_number = version_tuple(found[1]) if found else GECKO
     releases: list[Version] = []
     if git:
         tags = subprocess.run([git, "tag", "--list", "v*"], cwd=ROOT, capture_output=True, text=True,
@@ -995,6 +1000,26 @@ def api_module_md(mod: ApiModule, src) -> str:
 
 
 # ------------------------------------------------------------------------------ changelog
+# ------------------------------------------------------------------------------ JBrowser 3's references
+def gecko_settings(v: Version) -> str:
+    """JBrowser's own settings (about:config), from the comments beside them in jbrowser.js."""
+    rows = []
+    for m in re.finditer(r'(?m)^pref\("(jbrowser\.[^"]+)",\s*(".*?"|true|false|-?\d+)\);[ \t]*(?://[ \t]*(.*))?((?:\n[ \t]+//.*)*)',
+                         v.tree.read(PREFS) or ""):
+        more = " ".join(line.strip().lstrip("/").strip() for line in m[4].split("\n") if line.strip())
+        rows.append(f"| `{m[1]}` | {md_code(m[2]) if len(m[2]) < 40 else '(a list)'} | {md_cell(' '.join(x for x in (m[3], more) if x))} |")
+    return "| Setting | Default | |\n|---|---|---|\n" + "\n".join(rows)
+
+
+def gecko_commands(v: Version) -> str:
+    """Every command, from site/docs/commands.json (tests/dump_commands.py writes it from a running JBrowser)."""
+    groups: dict[str, list[str]] = {}
+    for c in json.loads(v.tree.read("site/docs/commands.json") or "[]"):
+        keys = " ".join(f"<kbd>{esc(k)}</kbd>" for k in c["keys"].split("+")) if c["keys"] else ""
+        groups.setdefault(c["group"], []).append(f"| {md_cell(c['label'])} | {keys} | `{c['id']}` |")
+    return "\n\n".join(f"## {g}\n\n| Command | Shortcut | Name in the code |\n|---|---|---|\n" + "\n".join(rows)
+                       for g, rows in groups.items())
+
 @dataclass
 class Release:
     version: str
@@ -1027,10 +1052,10 @@ SHOTS = (
     ("home", "Side by side", "A map and an article, half the window each."),
     ("stack", "Stacked", "Up to three cards share a column."),
     ("thirds", "In thirds", "Three pages, a third each. Any other width works too."),
-    ("lazy-toolbar", "Lazy Toolbar", "Ctrl+T: cards, bookmarks, commands, sums and the web, in one box."),
+    ("lazy-toolbar", "Lazy Toolbar", "Ctrl+T: open cards, bookmarks, history, commands, sums and the web, in one box."),
     ("gallery", "Gallery", "Every open card, as it looks right now."),
     ("reading", "Reading mode", "F9 leaves the article and takes away the rest."),
-    ("site-info", "What a site may do", "Its permissions, and how much was blocked on it."),
+    ("settings", "Your look", "Windows' own Acrylic or Mica behind it all, or one calm colour."),
     ("home-light", "Light", "The same window by day."),
     ("incognito", "Incognito", "Incognito is always black, so you can't mix it up."),
 )
@@ -1046,11 +1071,9 @@ class Site:
         self.quick = quick
         if quick:                          # only the newest release's documentation
             self.versions = [v for v in self.versions if not v.is_main][:1]
-        work = Tree(self.git, None)
-        self.ident = identity(work.read("jbrowser/__init__.py") or "")
-        self.repo = self.ident.get("GITHUB_REPO", "The-JBrowser-Team/JBrowser")
+        self.repo = REPO
         self.repo_url = f"https://github.com/{self.repo}"
-        self.youtube_url = self.ident.get("YOUTUBE_URL", "https://www.youtube.com/@TheJBrowserTeam")
+        self.youtube_url = YOUTUBE
         owner, name = self.repo.split("/")
         # The site's public address: the JBROWSER_SITE_URL variable (the SITE_URL repository variable in
         # pages.yml, e.g. https://jbrowser.app/), or the GitHub Pages address of the repository.
@@ -1059,7 +1082,7 @@ class Site:
             self.site_url += "/"
         self.base_path = urllib.parse.urlsplit(self.site_url).path or "/"
         self.releases_info = release_details(self.repo, offline)
-        self.nav = json.loads((DOCS_SRC / "nav.json").read_text(encoding="utf-8"))
+        self.navs = {src: json.loads((src / "nav.json").read_text(encoding="utf-8")) for src in (DOCS_SRC, DOCS_QT)}
         self.search_entries: dict[str, list] = {}
         self.sitemap: list[str] = []
         self.missing: set[str] = set()     # navigation pages without a Markdown file
@@ -1086,7 +1109,7 @@ class Site:
         v = self.latest
         tag = v.ref if not v.is_main else ""
         number = v.number_text
-        name = f"JBrowser-Setup-{number}.exe"
+        name = setup_name(v.number)
         info = self.releases_info.get(tag, {})
         url, size = info.get("assets", {}).get(name, (f"{self.repo_url}/releases/download/{tag}/{name}", 0))
         return {"version": number, "tag": tag, "exe_name": name, "exe_url": url, "size": human_size(size),
@@ -1158,8 +1181,8 @@ class Site:
         shutil.copytree(STATIC, self.out / "static", dirs_exist_ok=True)
         img = self.out / "static" / "img"
         img.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / "assets" / "jbrowser.png", img / "jbrowser.png")
-        shutil.copy2(ROOT / "assets" / "jbrowser.ico", self.out / "favicon.ico")
+        shutil.copy2(BRANDING / "content/about-logo@2x.png", img / "jbrowser.png")
+        shutil.copy2(BRANDING / "firefox.ico", self.out / "favicon.ico")
         # Web app manifest: browsers and search engines read the site's name and icons from it.
         icons = [{"src": f"static/img/icons/icon-{size}.png", "sizes": f"{size}x{size}", "type": "image/png"}
                  for size in (48, 96, 192, 512)]
@@ -1181,7 +1204,7 @@ class Site:
         return {"root": root, "title": esc(title), "description": esc(description), "repo_url": self.repo_url,
                 "youtube_url": self.youtube_url,
                 "year": str(datetime.now().year),
-                "company": esc(self.ident.get("COMPANY", "The JBrowser Team")),
+                "company": TEAM,
                 "latest_version": d["version"], "exe_url": esc(d["exe_url"]), "exe_name": esc(d["exe_name"]),
                 "exe_size": d["size"], "release_date": d["date"], "release_url": esc(d["release_url"]),
                 "repo": self.repo, "docs_home": f"{root}docs/latest/index.html",
@@ -1193,7 +1216,7 @@ class Site:
         name), the team behind it (with the logo) and the app (a Windows desktop browser, not one of the
         mobile apps with a similar name)."""
         d = self.download()
-        team = self.ident.get("COMPANY", "The JBrowser Team")
+        team = TEAM
         org_id = self.site_url + "#team"
         data = {"@context": "https://schema.org", "@graph": [
             {"@type": "WebSite", "@id": self.site_url + "#website", "url": self.site_url, "name": "JBrowser",
@@ -1206,12 +1229,12 @@ class Site:
              "applicationCategory": "BrowserApplication", "applicationSubCategory": "Web browser",
              "operatingSystem": "Windows 10, Windows 11",
              "description": "A web browser for Windows desktops: pages side by side on one long canvas, separate "
-                            "spaces, ad and tracker blocking built in. Free and open source.",
+                            "spaces, ad and tracker blocking built in. Based on Firefox. Free and open source.",
              "url": self.site_url, "downloadUrl": self.site_url + "download/", "softwareVersion": d["version"],
              "license": "https://www.gnu.org/licenses/gpl-3.0.html", "isAccessibleForFree": True,
              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
              "image": self.site_url + "static/img/shots/og-image.jpg",
-             "screenshot": self.site_url + "static/img/shots/home-1771.webp",
+             "screenshot": self.site_url + "static/img/shots/home-2400.webp",
              "author": {"@id": org_id}, "publisher": {"@id": org_id},
              "codeRepository": self.repo_url},
         ]}
@@ -1225,11 +1248,11 @@ class Site:
         for i, (name, label, alt) in enumerate(SHOTS):
             src = f"{root}static/img/shots/{name}"
             sizes = "(max-width: 1240px) 96vw, 1192px"
-            srcset = ", ".join(f"{src}-{w}.webp {w}w" for w in (640, 1180, 1771))
+            srcset = ", ".join(f"{src}-{w}.webp {w}w" for w in (640, 1280, 2400))
             wait = "data-" if i > 2 else ""
             out.append(f'<figure class="pane" data-name="{esc(label)}" style="--i:{min(i, 3)}">'
-                       f'<img {wait}src="{src}-1180.webp" {wait}srcset="{srcset}" sizes="{sizes}" '
-                       f'data-full="{src}-1771.webp" alt="{esc(alt)}" loading="lazy" decoding="async"></figure>')
+                       f'<img {wait}src="{src}-1280.webp" {wait}srcset="{srcset}" sizes="{sizes}" '
+                       f'data-full="{src}-2400.webp" alt="{esc(alt)}" loading="lazy" decoding="async"></figure>')
         return "\n    ".join(out)
 
     def build_home(self) -> None:
@@ -1263,7 +1286,7 @@ class Site:
             tag = f"v{r.version}"
             if tag in tags or tag in self.releases_info:
                 links.append(f'<a href="{self.repo_url}/releases/tag/{tag}">Release on GitHub</a>')
-                exe = self.releases_info.get(tag, {}).get("assets", {}).get(f"JBrowser-Setup-{r.version}.exe")
+                exe = self.releases_info.get(tag, {}).get("assets", {}).get(setup_name(version_tuple(r.version) or GECKO))
                 if exe:
                     links.append(f'<a href="{esc(exe[0])}">Installer ({human_size(exe[1])})</a>')
                 links.append(f'<a href="../docs/{r.version}/index.html">Documentation</a>'
@@ -1390,7 +1413,7 @@ class Site:
         api_names = {m.name for m in modules}
         pages: list[dict] = []          # {slug, title, section, html_path, body, toc, source}
         nav_sections = []
-        for section in self.nav["sections"]:
+        for section in self.navs[docs_source(v.number)]["sections"]:
             entries = []
             for slug in section["pages"]:
                 page = self.load_page(slug, v, gen, modules, prefix)
@@ -1438,10 +1461,10 @@ class Site:
         return [p["slug"] + ".html" for p in order + api_pages]
 
     def load_page(self, slug: str, v: Version, gen: Generators, modules: list[ApiModule], prefix: str) -> dict | None:
-        path = DOCS_SRC / f"{slug}.md"
+        path = docs_source(v.number) / f"{slug}.md"
         if not path.exists() and slug not in self.missing:
             self.missing.add(slug)
-            print(f"  ! site/docs/{slug}.md is listed in nav.json but missing")
+            print(f"  ! {path.relative_to(ROOT).as_posix()} is listed in nav.json but missing")
         meta, text = front_matter(path.read_text(encoding="utf-8")) if path.exists() else ({}, "")
         if not available(meta, v):
             return None
@@ -1449,6 +1472,8 @@ class Site:
         if re.search(r"<!--\s*(if|elif|else|endif)\b", text):
             print(f"  ! {slug}.md: a version condition was not applied (conditions inside a line must not wrap)")
         generated = {
+            "reference/settings": lambda: gecko_settings(v), "reference/commands": lambda: gecko_commands(v),
+        }.get(slug) if v.number >= GECKO else {
             "reference/settings": gen.settings, "reference/commands": gen.commands_page,
             "reference/shortcuts": gen.shortcuts_page, "reference/command-line": gen.cli_page,
             "reference/data-files": gen.data_files_page,
@@ -1461,7 +1486,7 @@ class Site:
         # Escapes for pages that show this syntax: <!--! if … -->, {{!version}}, [[!new 1.5.0]] stay literal.
         text = text.replace("<!--!", "<!--").replace("{{!", "{{").replace("[[!", "[[")
         title = meta.get("title") or slug.split("/")[-1].replace("-", " ").capitalize()
-        edit = f"{self.repo_url}/edit/main/site/docs/{slug}.md" if path.exists() else ""
+        edit = f"{self.repo_url}/edit/main/{path.relative_to(ROOT).as_posix()}" if path.exists() else ""
         return {"slug": slug, "title": title, "nav_title": meta.get("nav_title", title), "md": text,
                 "description": meta.get("description", ""), "edit": edit,
                 "edit_label": "Edit this page on GitHub", "generated": generated is not None}

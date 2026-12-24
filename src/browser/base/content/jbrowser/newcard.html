@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- JBrowser - a spatial, privacy-focused web browser.
+     Copyright (C) 2026 The JBrowser Team. Licensed under the GNU General Public License, version 3 or later. -->
+<!-- about:newcard, the new card page: a way into the Lazy Toolbar, the sites you go to most, and the cards you closed
+     last. Nothing from the network, nothing sponsored. (JBNewCard in JBrowserGlobal.sys.mjs, newcard.js) -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src chrome: resource:; img-src chrome: resource: page-icon: data:; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>New card</title>
+    <link rel="icon" href="chrome://branding/content/icon32.png" />
+    <link rel="stylesheet" href="chrome://browser/content/jbrowser/newcard.css" />
+    <script src="chrome://browser/content/jbrowser/newcard.js"></script>
+  </head>
+  <body>
+    <main>
+      <button id="search"><span id="search-icon"></span><span id="search-label">Search or go anywhere</span></button>
+      <section id="sites" aria-label="Sites you go to most"></section>
+      <section id="closed" aria-label="Recently closed"></section>
+    </main>
+  </body>
+</html>

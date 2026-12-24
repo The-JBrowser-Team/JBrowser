@@ -1,0 +1,566 @@
+[
+ {
+  "id": "card.new",
+  "label": "New card",
+  "group": "Cards",
+  "keys": "Ctrl+T"
+ },
+ {
+  "id": "card.newPage",
+  "label": "New card page",
+  "group": "Cards",
+  "keys": ""
+ },
+ {
+  "id": "card.close",
+  "label": "Close card",
+  "group": "Cards",
+  "keys": ""
+ },
+ {
+  "id": "card.reopen",
+  "label": "Reopen the last closed card",
+  "group": "Cards",
+  "keys": ""
+ },
+ {
+  "id": "archive",
+  "label": "Recently closed cards",
+  "group": "Cards",
+  "keys": ""
+ },
+ {
+  "id": "card.duplicate",
+  "label": "Duplicate card",
+  "group": "Cards",
+  "keys": ""
+ },
+ {
+  "id": "card.mute",
+  "label": "Mute or unmute card",
+  "group": "Cards",
+  "keys": ""
+ },
+ {
+  "id": "card.copyAddress",
+  "label": "Copy address",
+  "group": "Cards",
+  "keys": ""
+ },
+ {
+  "id": "card.hibernate",
+  "label": "Put other cards to sleep",
+  "group": "Cards",
+  "keys": ""
+ },
+ {
+  "id": "card.width.10",
+  "label": "Card width 10%",
+  "group": "Cards",
+  "keys": "Alt+1"
+ },
+ {
+  "id": "card.width.20",
+  "label": "Card width 20%",
+  "group": "Cards",
+  "keys": "Alt+2"
+ },
+ {
+  "id": "card.width.30",
+  "label": "Card width 30%",
+  "group": "Cards",
+  "keys": "Alt+3"
+ },
+ {
+  "id": "card.width.40",
+  "label": "Card width 40%",
+  "group": "Cards",
+  "keys": "Alt+4"
+ },
+ {
+  "id": "card.width.50",
+  "label": "Card width 50%",
+  "group": "Cards",
+  "keys": "Alt+5"
+ },
+ {
+  "id": "card.width.60",
+  "label": "Card width 60%",
+  "group": "Cards",
+  "keys": "Alt+6"
+ },
+ {
+  "id": "card.width.70",
+  "label": "Card width 70%",
+  "group": "Cards",
+  "keys": "Alt+7"
+ },
+ {
+  "id": "card.width.80",
+  "label": "Card width 80%",
+  "group": "Cards",
+  "keys": "Alt+8"
+ },
+ {
+  "id": "card.width.90",
+  "label": "Card width 90%",
+  "group": "Cards",
+  "keys": "Alt+9"
+ },
+ {
+  "id": "card.width.100",
+  "label": "Card width 100%",
+  "group": "Cards",
+  "keys": "Alt+0"
+ },
+ {
+  "id": "canvas.fit",
+  "label": "Fit all cards",
+  "group": "Canvas",
+  "keys": "Alt+Shift+F"
+ },
+ {
+  "id": "canvas.stack",
+  "label": "Stack or unstack card",
+  "group": "Canvas",
+  "keys": "Alt+Shift+S"
+ },
+ {
+  "id": "canvas.focus.left",
+  "label": "Go to the card to the left",
+  "group": "Canvas",
+  "keys": "Ctrl+Alt+←"
+ },
+ {
+  "id": "canvas.move.left",
+  "label": "Move card left",
+  "group": "Canvas",
+  "keys": "Ctrl+Alt+Shift+←"
+ },
+ {
+  "id": "canvas.focus.right",
+  "label": "Go to the card to the right",
+  "group": "Canvas",
+  "keys": "Ctrl+Alt+→"
+ },
+ {
+  "id": "canvas.move.right",
+  "label": "Move card right",
+  "group": "Canvas",
+  "keys": "Ctrl+Alt+Shift+→"
+ },
+ {
+  "id": "canvas.focus.up",
+  "label": "Go to the card above",
+  "group": "Canvas",
+  "keys": "Ctrl+Alt+↑"
+ },
+ {
+  "id": "canvas.move.up",
+  "label": "Move card up",
+  "group": "Canvas",
+  "keys": "Ctrl+Alt+Shift+↑"
+ },
+ {
+  "id": "canvas.focus.down",
+  "label": "Go to the card below",
+  "group": "Canvas",
+  "keys": "Ctrl+Alt+↓"
+ },
+ {
+  "id": "canvas.move.down",
+  "label": "Move card down",
+  "group": "Canvas",
+  "keys": "Ctrl+Alt+Shift+↓"
+ },
+ {
+  "id": "card.reader",
+  "label": "Reading mode",
+  "group": "Page",
+  "keys": "F9"
+ },
+ {
+  "id": "page.reload",
+  "label": "Reload",
+  "group": "Page",
+  "keys": ""
+ },
+ {
+  "id": "page.hardReload",
+  "label": "Reload without cache",
+  "group": "Page",
+  "keys": ""
+ },
+ {
+  "id": "page.find",
+  "label": "Find in page",
+  "group": "Page",
+  "keys": ""
+ },
+ {
+  "id": "page.zoomIn",
+  "label": "Zoom in",
+  "group": "Page",
+  "keys": ""
+ },
+ {
+  "id": "page.zoomOut",
+  "label": "Zoom out",
+  "group": "Page",
+  "keys": ""
+ },
+ {
+  "id": "page.zoomReset",
+  "label": "Reset zoom",
+  "group": "Page",
+  "keys": ""
+ },
+ {
+  "id": "page.print",
+  "label": "Print…",
+  "group": "Page",
+  "keys": ""
+ },
+ {
+  "id": "page.save",
+  "label": "Save page as…",
+  "group": "Page",
+  "keys": ""
+ },
+ {
+  "id": "page.screenshot",
+  "label": "Screenshot",
+  "group": "Page",
+  "keys": ""
+ },
+ {
+  "id": "page.source",
+  "label": "Page source",
+  "group": "Page",
+  "keys": ""
+ },
+ {
+  "id": "page.bookmark",
+  "label": "Bookmark page…",
+  "group": "Page",
+  "keys": ""
+ },
+ {
+  "id": "page.fullscreen",
+  "label": "Full screen",
+  "group": "Page",
+  "keys": ""
+ },
+ {
+  "id": "lazy.open",
+  "label": "Lazy Toolbar",
+  "group": "JBrowser",
+  "keys": "Ctrl+K"
+ },
+ {
+  "id": "lazy.new",
+  "label": "Lazy Toolbar in a new card",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "gallery",
+  "label": "Gallery",
+  "group": "JBrowser",
+  "keys": "Ctrl+Shift+G"
+ },
+ {
+  "id": "hotkeys",
+  "label": "Keyboard shortcuts",
+  "group": "JBrowser",
+  "keys": "Ctrl+/"
+ },
+ {
+  "id": "sidebar.toggle",
+  "label": "Narrow or full sidebar",
+  "group": "JBrowser",
+  "keys": "Ctrl+Shift+S"
+ },
+ {
+  "id": "window.new",
+  "label": "New window",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "history.clear",
+  "label": "Clear recent history…",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "processes",
+  "label": "Task manager",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "userscripts",
+  "label": "User scripts and styles",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "import.jbrowser2",
+  "label": "Import from JBrowser 2",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "settings",
+  "label": "Settings",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "settings.jbrowser",
+  "label": "JBrowser settings",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "history",
+  "label": "History",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "bookmarks",
+  "label": "Bookmarks",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "downloads",
+  "label": "Downloads",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "passwords",
+  "label": "Passwords",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "updates.check",
+  "label": "Check for updates",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "welcome",
+  "label": "Welcome",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "addons",
+  "label": "Extensions",
+  "group": "JBrowser",
+  "keys": ""
+ },
+ {
+  "id": "look.acrylic",
+  "label": "Look: Acrylic",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "look.mica",
+  "label": "Look: Mica",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "look.solid",
+  "label": "Look: Solid",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "look.tint.none",
+  "label": "Colour: No colour",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "look.tint.rose",
+  "label": "Colour: Rose",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "look.tint.coral",
+  "label": "Colour: Coral",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "look.tint.amber",
+  "label": "Colour: Amber",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "look.tint.lime",
+  "label": "Colour: Lime",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "look.tint.mint",
+  "label": "Colour: Mint",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "look.tint.teal",
+  "label": "Colour: Teal",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "look.tint.sky",
+  "label": "Colour: Sky",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "look.tint.indigo",
+  "label": "Colour: Indigo",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "look.tint.violet",
+  "label": "Colour: Violet",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "look.tint.slate",
+  "label": "Colour: Slate",
+  "group": "Look",
+  "keys": ""
+ },
+ {
+  "id": "space.new",
+  "label": "New space…",
+  "group": "Spaces",
+  "keys": "Ctrl+Shift+N"
+ },
+ {
+  "id": "space.incognito",
+  "label": "New incognito window",
+  "group": "Spaces",
+  "keys": "Ctrl+Shift+P"
+ },
+ {
+  "id": "space.rename",
+  "label": "Edit space…",
+  "group": "Spaces",
+  "keys": ""
+ },
+ {
+  "id": "space.next",
+  "label": "Next space",
+  "group": "Spaces",
+  "keys": "Alt+↓"
+ },
+ {
+  "id": "space.prev",
+  "label": "Previous space",
+  "group": "Spaces",
+  "keys": "Alt+↑"
+ },
+ {
+  "id": "space.proxy",
+  "label": "Proxy for this space",
+  "group": "Spaces",
+  "keys": ""
+ },
+ {
+  "id": "card.move",
+  "label": "Move card to the next space",
+  "group": "Spaces",
+  "keys": ""
+ },
+ {
+  "id": "space.go.1",
+  "label": "Go to space 1",
+  "group": "Spaces",
+  "keys": "Ctrl+Shift+1"
+ },
+ {
+  "id": "space.go.2",
+  "label": "Go to space 2",
+  "group": "Spaces",
+  "keys": "Ctrl+Shift+2"
+ },
+ {
+  "id": "space.go.3",
+  "label": "Go to space 3",
+  "group": "Spaces",
+  "keys": "Ctrl+Shift+3"
+ },
+ {
+  "id": "space.go.4",
+  "label": "Go to space 4",
+  "group": "Spaces",
+  "keys": "Ctrl+Shift+4"
+ },
+ {
+  "id": "space.go.5",
+  "label": "Go to space 5",
+  "group": "Spaces",
+  "keys": "Ctrl+Shift+5"
+ },
+ {
+  "id": "space.go.6",
+  "label": "Go to space 6",
+  "group": "Spaces",
+  "keys": "Ctrl+Shift+6"
+ },
+ {
+  "id": "space.go.7",
+  "label": "Go to space 7",
+  "group": "Spaces",
+  "keys": "Ctrl+Shift+7"
+ },
+ {
+  "id": "space.go.8",
+  "label": "Go to space 8",
+  "group": "Spaces",
+  "keys": "Ctrl+Shift+8"
+ },
+ {
+  "id": "space.go.9",
+  "label": "Go to space 9",
+  "group": "Spaces",
+  "keys": "Ctrl+Shift+9"
+ },
+ {
+  "id": "favourite.add",
+  "label": "Add to favourites",
+  "group": "Cards",
+  "keys": ""
+ },
+ {
+  "id": "favourite.remove",
+  "label": "Remove from favourites",
+  "group": "Cards",
+  "keys": ""
+ },
+ {
+  "id": "sidebar.compact",
+  "label": "Compact mode",
+  "group": "JBrowser",
+  "keys": "Ctrl+B"
+ }
+]

@@ -24,7 +24,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
           Download for Windows</a>
       </div>
-      <p class="fineprint"><span data-latest-label>Version {{latest_version}}{{size_note}}</span>. Free and open source, for Windows 10 and 11.</p>
+      <p class="fineprint"><span data-latest-label>Version {{latest_version}}{{size_note}}</span>. Free and open source, for Windows 10 and 11, on Firefox's engine.</p>
     </div>
   </section>
 
@@ -64,10 +64,10 @@
                 <h2>Pull my edge.</h2>
                 <p>This window works. Make cards wider and narrower, drag one by its title, drop it beside another or under it.</p>
                 <ul class="do">
-                  <li><button type="button" data-do="halves">Side by side <kbd>Alt Shift D</kbd></button></li>
-                  <li><button type="button" data-do="thirds">In thirds <kbd>Alt Shift T</kbd></button></li>
+                  <li><button type="button" data-do="halves">Side by side <kbd>Alt 5</kbd></button></li>
+                  <li><button type="button" data-do="thirds">All of them, fitted <kbd>Alt Shift F</kbd></button></li>
                   <li><button type="button" data-do="stack">Stacked <kbd>Alt Shift S</kbd></button></li>
-                  <li><button type="button" data-do="gallery">All cards at once <kbd>Gallery</kbd></button></li>
+                  <li><button type="button" data-do="gallery">All cards at once <kbd>Ctrl Shift G</kbd></button></li>
                 </ul>
               </div>
             </article>
@@ -110,7 +110,7 @@
             <article class="card" data-space="work" data-w="50" data-title="The source" data-url="github.com/{{repo}}">
               <div class="page page-code">
                 <h2>Read the code</h2>
-                <p>JBrowser is written in Python, by a small group of developers. The licence is the GPL, so it stays free.</p>
+                <p>A small group of developers makes JBrowser, on top of Firefox. The licence is the GPL, so it stays free.</p>
                 <div class="code-copy"><code>git clone {{repo_url}}.git</code><button type="button" class="copy" data-copy="git clone {{repo_url}}.git">Copy</button></div>
                 <p><a href="{{repo_url}}">On GitHub</a>, <a href="{{docs_home}}">the developer docs</a>, <a href="{{repo_url}}/blob/main/CONTRIBUTING.md">how to help</a></p>
               </div>
@@ -119,7 +119,7 @@
             <article class="card" data-space="incognito" data-w="60" data-title="Not kept" data-url="diary.example">
               <div class="page page-dark">
                 <h2>Nothing here is kept.</h2>
-                <p>History, cookies and sign-ins from an incognito space are gone when you close it. Write something, go to another space and come back.</p>
+                <p>History, cookies and sign-ins from an incognito window are gone when you close it. Write something, go to another space and come back.</p>
                 <textarea id="diary" rows="4" aria-label="A note that isn't kept" placeholder="Dear diary"></textarea>
               </div>
             </article>
@@ -155,12 +155,12 @@
 <section class="wrap alone" aria-labelledby="alone-title">
   <h2 id="alone-title">What it does without being asked</h2>
   <dl>
-    <div><dt>Blocks</dt><dd>ads and trackers, with the full EasyList and EasyPrivacy lists. This website has none to block.</dd></div>
-    <div><dt>Stops</dt><dd>pages known for phishing and malware, before they load. The addresses you visit are never sent anywhere to check.</dd></div>
-    <div><dt>Encrypts</dt><dd>the lookups of the addresses you open, through Quad9.</dd></div>
+    <div><dt>Blocks</dt><dd>ads and trackers. uBlock Origin is in the box. This website has none to block.</dd></div>
+    <div><dt>Encrypts</dt><dd>the lookups of the addresses you open, through Quad9, which also refuses ones known for malware.</dd></div>
     <div><dt>Separates</dt><dd>Home from Work. Every space has its own cookies and sign-ins.</dd></div>
-    <div><dt>Sleeps</dt><dd>cards you haven't used for 20 minutes, to free their memory. Never one that's playing sound or holding a form.</dd></div>
-    <div><dt>Updates</dt><dd>itself, after checking that the download is exactly the one we published.</dd></div>
+    <div><dt>Asks</dt><dd>before it keeps a download that could run a program.</dd></div>
+    <div><dt>Sleeps</dt><dd>cards you haven't seen for 30 minutes, to free their memory. Never one that's playing sound.</dd></div>
+    <div><dt>Runs</dt><dd>Firefox's extensions, from Mozilla's add-on store.</dd></div>
   </dl>
 </section>
 
@@ -170,7 +170,7 @@
     <img src="{{root}}static/img/mark.webp" alt="" width="230" height="230" loading="lazy">
     <div>
       <h2>Go on, then.</h2>
-      <p class="lead">It takes about a minute and needs no administrator rights.</p>
+      <p class="lead">It takes about a minute. Your cards, bookmarks and passwords from JBrowser 2 can come along.</p>
       <div class="cta">
         <a class="btn btn-primary btn-large" href="{{exe_url}}" data-latest-exe>Download JBrowser <span data-latest-version>{{latest_version}}</span></a>
         <a class="btn btn-large" href="{{youtube_url}}">Watch it on YouTube</a>

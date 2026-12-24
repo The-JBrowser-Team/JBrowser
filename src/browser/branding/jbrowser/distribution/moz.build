@@ -1,0 +1,15 @@
+# JBrowser - a spatial, privacy-focused web browser.
+# Copyright (C) 2026 The JBrowser Team. Licensed under the GNU General Public License, version 3 or later.
+
+# Extensions JBrowser comes with. Firefox installs everything in <install folder>\distribution\extensions into a
+# new profile on its first run, and the extensions then update themselves from addons.mozilla.org.
+#
+# uBlock Origin 1.75.4 by Raymond Hill (GPL-3.0), as signed by addons.mozilla.org
+# (sha256 e2df503cce7cf5069130618c349695f62bdddb9eb8c189156d027269ae4ae267). Source:
+# https://github.com/gorhill/uBlock
+
+DIST_SUBDIR = ""      # next to jbrowser.exe, not in the browser\ folder
+
+FINAL_TARGET_FILES.distribution.extensions += [
+    "uBlock0@raymondhill.net.xpi",
+]

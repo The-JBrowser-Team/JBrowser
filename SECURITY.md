@@ -2,38 +2,35 @@
 
 ## Supported versions
 
-Only the latest release receives fixes. Installed copies update themselves (see
-[docs/AUTO_UPDATE.md](docs/AUTO_UPDATE.md)), so the latest release is what almost everyone runs.
-
-| Version | Supported |
+| Version | Security fixes |
 |---|---|
-| Latest release | ✅ |
-| Older releases | ❌ Please update |
+| The newest JBrowser 3 | Yes |
+| Older versions of JBrowser 3 | Please update |
+| JBrowser 1 and 2 | No longer. Please move to [JBrowser 3](https://jbrowser.app/download/) |
 
-Web-engine (Chromium) security fixes reach JBrowser through new PyQt6-WebEngine releases. `tools/update_deps.py`
-picks them up, and a new JBrowser release ships them.
+Fixes in Firefox reach JBrowser with a new release, based on the next Firefox ESR. JBrowser tells you when there is one,
+but doesn't install it by itself.
 
 ## Report a vulnerability
 
 Please **do not open a public issue**. Instead:
 
 1. Use **[Report a vulnerability](https://github.com/The-JBrowser-Team/JBrowser/security/advisories/new)**
-   (GitHub private vulnerability reporting, also on the repository's **Security** tab), or
-2. If that isn't available, open an issue titled "Security contact request" that contains **no details**, and a
-   maintainer will reach out privately.
+   (also on the repository's **Security** tab), or
+2. if that isn't available, open an issue titled "Security contact request" that contains **no details**, and a
+   maintainer will get in touch.
 
-Include the affected version, what an attacker could do, and the steps to reproduce. Expect an acknowledgement within
-a few days. Once a fix is released you will be credited in the changelog, unless you prefer not to be.
+Say which version, what an attacker could do, and how to reproduce it. Expect an answer within a few days. Once a fix is
+released you'll be credited in the changelog, unless you'd rather not be.
 
-## Scope
+## What belongs here
 
-Examples that are in scope:
-- The password vault (`jbrowser/services/vault.py`), autofill, or the isolated script world leaking data to pages.
-- Spaces leaking cookies or storage into each other, or incognito spaces writing to disk.
-- The auto-updater accepting an installer that was not published on this repository's Releases page, or skipping its
-  SHA-256 check.
-- Bypassing the phishing, malware or download-protection features.
-- A filter-list rule (EasyList, EasyPrivacy or any other list JBrowser downloads) that can hang or crash JBrowser, or
-  whose element-hiding CSS can break out of its `<style>` into the page (`jbrowser/services/adfilter.py`).
+- A page that reaches JBrowser's own interface, or its settings
+- Spaces that leak cookies, storage or their proxy into each other, or incognito windows that write to disk
+- A user script or style that runs on sites, or in spaces, it isn't meant for
+- Download protection that can be bypassed
+- The import from JBrowser 2 exposing passwords
+- The setup file, `install.ps1` or the update check accepting something we didn't publish
 
-Bugs in Chromium itself should also go to the [Chromium project](https://www.chromium.org/Home/chromium-security/reporting-security-bugs/).
+Bugs in Firefox itself, without JBrowser, should go to
+[Mozilla](https://www.mozilla.org/en-US/security/bug-bounty/), who can fix them for everyone.

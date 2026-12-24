@@ -1,0 +1,54 @@
+/* JBrowser - a spatial, privacy-focused web browser.
+ * Copyright (C) 2026 The JBrowser Team. Licensed under the GNU General Public License, version 3 or later. */
+
+/* About JBrowser: the glass mark, the name, the version and the update, on JBrowser's own ground (light or dark). */
+
+#aboutDialogContainer {
+  color-scheme: light dark;
+  background-color: light-dark(#e8ebf1, #1b1c21);
+  color: light-dark(#17181c, #f1f2f5);
+}
+
+#clientBox { padding: 8px 0 4px; }
+
+#leftBox {
+  background-size: 168px auto;
+  background-position: center 22px;
+  min-width: 210px;
+  min-height: 214px;
+}
+
+#rightBox {
+  background-size: auto 40px;
+  margin-inline: 26px 34px;
+  margin-top: 40px;
+  padding-top: 58px;
+}
+
+/* Mozilla's own lines: its release channels and support, its trademarks. JBrowser's line is set in aboutDialog.js. */
+#release,
+#contributeDesc,
+#currentChannelText,
+#aboutDialogHelpLink,
+#submit-feedback,
+#trademark,
+.bottom-link:not([href="about:license"]),
+#updateIcon,
+/* No updater yet (jbrowser.updates): nothing to say about it. */
+#updateDeck:has(> #policyDisabled:is(.deck-selected, [selected])) {
+  display: none !important;
+}
+
+#updateBox { justify-content: start; }
+#version { font-weight: 400; }
+#communityDesc { margin-top: 14px; }
+
+/* The licence, under the lines beside the mark. */
+#bottomBox {
+  min-height: 0;
+  padding: 0 0 22px;
+  margin-top: -34px;
+
+  > hbox { padding-inline-start: 266px; }
+}
+.bottom-link { margin: 0 auto 0 0 !important; }

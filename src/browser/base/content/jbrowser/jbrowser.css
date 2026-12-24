@@ -1,0 +1,1529 @@
+/* JBrowser - a spatial, privacy-focused web browser.
+ * Copyright (C) 2026 The JBrowser Team. Licensed under the GNU General Public License, version 3 or later. */
+
+/* JBrowser's look, on top of Firefox's own styles (linked last in browser.xhtml).
+ *
+ * Everything is made of one thing: slabs of frosted glass, lit from above. The window is Windows' own material
+ * (look.js: Acrylic, Mica or Solid). On it stand the sidebar and the cards, thick plates with a bright upper edge, a
+ * shaded lower edge and a shadow under them. Three depths, and only three:
+ *   raised    what you can pick up or have picked: cards, tiles, the selected row (--jb-raised)
+ *   sunk      where something goes: the address bar, text fields, the tray of spaces, pressed buttons (--jb-sunk)
+ *   floating  what is over the page for a moment: the Lazy Toolbar, toasts, the compact sidebar (--jb-floating);
+ *             these really blur the pages behind them
+ * Edges and depth are drawn with box-shadows. Colours are light-dark(light, dark): the window follows Windows. */
+
+@property --jb-row-color { syntax: "<color>"; inherits: true; initial-value: #3d6df2; }
+
+/* ================================================================== tokens */
+:root[jb-look] {
+  --jb-window: light-dark(#eceef2, #1b1c21);
+  --jb-text: light-dark(#17181c, #f1f2f5);
+  --jb-text2: light-dark(rgba(16, 20, 32, 0.66), rgba(240, 243, 252, 0.68));
+  --jb-text3: light-dark(rgba(16, 20, 32, 0.45), rgba(240, 243, 252, 0.42));
+  --jb-divider: light-dark(rgba(16, 20, 32, 0.09), rgba(255, 255, 255, 0.08));
+
+  /* The glass. */
+  --jb-slab: light-dark(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.105));
+  --jb-slab-hover: light-dark(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.07));
+  --jb-plate: light-dark(rgba(255, 255, 255, 0.50), rgba(255, 255, 255, 0.055));
+  --jb-groove: light-dark(rgba(20, 26, 44, 0.055), rgba(0, 0, 0, 0.24));
+  --jb-frost: light-dark(rgba(244, 246, 250, 0.74), rgba(36, 38, 46, 0.68));   /* over a live blur */
+  --jb-panel: light-dark(#f5f6f9, #26282f);                  /* the same, where nothing can show through */
+  --jb-paper: light-dark(#ffffff, #1f2026);
+
+  /* The light on it: upper edge, rim, the glow under the upper edge, the shaded lower edge, outline, shadow. */
+  --jb-lit: light-dark(rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.26));
+  --jb-rim: light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.065));
+  --jb-glow: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.10));
+  --jb-under: light-dark(rgba(22, 30, 58, 0.15), rgba(0, 0, 0, 0.42));
+  --jb-line: light-dark(rgba(22, 30, 58, 0.14), rgba(0, 0, 0, 0.50));
+  --jb-cast: light-dark(rgba(22, 30, 58, 0.15), rgba(0, 0, 0, 0.42));
+
+  --jb-edges: inset 0 1px 0 var(--jb-lit), inset 0 0 0 1px var(--jb-rim), inset 0 -1.5px 1px var(--jb-under),
+              inset 0 9px 10px -9px var(--jb-glow);
+  --jb-raised: var(--jb-edges), 0 0 0 0.5px var(--jb-line), 0 1px 1.5px var(--jb-cast), 0 4px 9px -3px var(--jb-cast);
+  --jb-sunk: inset 0 1.5px 3px var(--jb-cast), inset 0 0 0 0.5px var(--jb-line), 0 1px 0 var(--jb-rim);
+  --jb-floating: var(--jb-edges), 0 0 0 0.5px var(--jb-line), 0 2px 5px rgba(0, 0, 0, 0.14), 0 26px 64px -14px rgba(0, 0, 0, 0.46);
+
+  /* The accent: the colour of the space you're in, or Windows' (look.js), tuned so it reads on light and on dark. */
+  --jb-space-color: #3d6df2;
+  --jb-accent-base: var(--jb-space-color);
+  --jb-accent: light-dark(color-mix(in oklab, var(--jb-accent-base) 90%, black),
+                          color-mix(in oklab, var(--jb-accent-base) 76%, white));
+  --jb-on-accent: light-dark(#ffffff, #101116);
+
+  --jb-radius: 12px;
+  --jb-gap: 8px;
+  --jb-ease: cubic-bezier(0.22, 0.9, 0.28, 1);
+  /* A small spring: settles after one slight overshoot. */
+  --jb-spring: linear(0, 0.013 2%, 0.055 4.4%, 0.44 15.5%, 0.76 24.6%, 0.935 32%, 1.02 38.5%, 1.045 45%, 1.036 54%, 1.004 70%, 1);
+  --jb-fast: 130ms;
+  --jb-medium: 220ms;
+  --jb-slow: 380ms;
+
+  /* Firefox's colour tokens, mapped to JBrowser's, so Firefox's own parts (menus, panels, the address bar's
+     results, the sidebar) look like JBrowser too. The bars are transparent: the material shows through. */
+  --toolbox-background-color: transparent !important;
+  --toolbox-background-color-inactive: transparent !important;
+  --toolbox-text-color: var(--jb-text) !important;
+  --toolbox-text-color-inactive: var(--jb-text2) !important;
+  --toolbar-background-color: transparent !important;
+  --toolbar-text-color: var(--jb-text) !important;
+  --toolbar-field-background-color: var(--jb-groove) !important;
+  --toolbar-field-focus-background-color: var(--jb-paper) !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-text-color: var(--jb-text) !important;
+  --toolbarbutton-hover-background: var(--jb-slab-hover) !important;
+  --toolbarbutton-active-background: var(--jb-groove) !important;
+  --toolbarbutton-border-radius: 8px !important;
+  --tab-selected-bgcolor: var(--jb-slab) !important;
+  --tab-hover-background-color: var(--jb-slab-hover) !important;
+  --sidebar-background-color: transparent !important;
+  --sidebar-text-color: var(--jb-text) !important;
+  --tabpanel-background-color: transparent !important;
+  --chrome-content-separator-color: transparent !important;
+  --content-area-shadow: none !important;
+  --arrowpanel-background: var(--jb-panel) !important;
+  --arrowpanel-color: var(--jb-text) !important;
+  --arrowpanel-border-color: var(--jb-divider) !important;
+  --arrowpanel-border-radius: 12px !important;
+  --focus-outline-color: var(--jb-accent) !important;
+  --color-accent-primary: var(--jb-accent) !important;
+  --color-accent-primary-hover: color-mix(in srgb, var(--jb-accent) 88%, var(--jb-text)) !important;
+  --color-accent-primary-active: color-mix(in srgb, var(--jb-accent) 76%, var(--jb-text)) !important;
+  --button-background-color-primary: var(--jb-accent) !important;
+  --urlbarView-highlight-background: var(--jb-accent) !important;
+  --urlbarView-highlight-color: var(--jb-on-accent) !important;
+  --urlbarView-hover-background: var(--jb-groove) !important;
+  --urlbarView-separator-color: var(--jb-divider) !important;
+
+  --jb-backing: var(--jb-window);
+  background: var(--jb-backing) !important;
+  color: var(--jb-text);
+}
+:root[jb-look][jb-accent="windows"] { --jb-accent-base: AccentColor; }
+
+/* While a floating panel is open, the window is one backdrop, so the panel's blur takes in the live pages (WebRender
+ * keeps each page in a layer of its own otherwise). Nothing changes, and nothing is spent, while no panel is open. */
+:root[jb-look]:is([jb-floating], [jb-peek]) {
+  will-change: opacity;
+
+  /* The root's own background is painted outside that backdrop: without this copy inside it, the glass would be a
+   * little see-through near the gaps between cards. */
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: var(--jb-backing);
+  }
+}
+
+/* ================================================================== the material
+ * Solid, and wherever Windows draws no material: the window's own colour (above). Acrylic and Mica: Windows'
+ * material behind the whole window, under a veil of the window's colour, so text reads well on anything behind. */
+@media (-moz-windows-mica) {
+  :root[jb-look]:is([jb-material="acrylic"], [jb-material="mica"]) {
+    --jb-veil: light-dark(rgba(236, 238, 243, 0.56), rgba(24, 25, 31, 0.60));
+    --jb-backing: var(--jb-veil);
+    &:is([jb-floating], [jb-peek]) { background: transparent !important; }
+  }
+  :root[jb-look][jb-material="mica"] {
+    --jb-veil: light-dark(rgba(236, 238, 243, 0.22), rgba(24, 25, 31, 0.28));
+  }
+  /* An inactive window: Windows swaps its material for a plain colour; the veil follows. */
+  :root[jb-look]:is([jb-material="acrylic"], [jb-material="mica"]):-moz-window-inactive {
+    --jb-veil: light-dark(rgba(236, 238, 243, 0.35), rgba(24, 25, 31, 0.40));
+  }
+}
+
+/* A colour tint: a little of the colour over everything, evenly. */
+:root[jb-look][jb-tinted]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--jb-tint) 12%, transparent);
+}
+
+/* Incognito (private windows): black glass, whatever the material, theme or tint. */
+:root[jb-look]:is([jb-incognito], [privatebrowsingmode="temporary"]) {
+  color-scheme: dark;
+  --jb-backing: #08080a;
+  background: var(--jb-backing) !important;
+  --jb-space-color: #8b8f9e;
+  --jb-plate: rgba(255, 255, 255, 0.04);
+  --jb-slab: rgba(255, 255, 255, 0.085);
+  --jb-panel: #17181c;
+  --jb-frost: rgba(20, 21, 25, 0.74);
+  &::after { display: none; }
+}
+
+:root[jb-look] :is(#navigator-toolbox, #nav-bar, #PersonalToolbar, #TabsToolbar, #titlebar, #browser,
+                   sidebar-main, #vertical-tabs, #tabbrowser-tabbox, #sidebar-box) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ================================================================== the layout
+ * The sidebar is its own plate, from the top of the window to the bottom; the ribbon starts where it ends.
+ * sidebar.js measures the two (--jb-browser-top: where the canvas starts; --jb-sidebar-end: the sidebar's right
+ * edge) and sets jb-split while the sidebar is shown beside the canvas. */
+:root[jb-look] #browser {
+  padding: 0 var(--jb-gap) var(--jb-gap) !important;
+  gap: 0 !important;
+}
+:root[jb-look] #sidebar-container {
+  margin-inline-end: var(--jb-gap);
+  border-radius: 14px;
+  background: var(--jb-plate) !important;
+  box-shadow: var(--jb-raised) !important;
+  border: none !important;
+}
+:root[jb-look][jb-split]:not([inFullscreen], [inDOMFullscreen], [customizing]) {
+  & #sidebar-container {
+    margin-top: calc(var(--jb-gap) - var(--jb-browser-top, 0px));
+  }
+  & #navigator-toolbox {
+    margin-inline-start: var(--jb-sidebar-end, 0px) !important;
+  }
+}
+
+/* Compact: the sidebar hides and the ribbon takes the whole width; pointing at the window's left edge (or the
+ * ribbon's sidebar button) slides the sidebar in over the canvas, under the ribbon. */
+:root[jb-look][jb-compact] #sidebar-container {
+  position: fixed;
+  top: var(--jb-browser-top, 48px);
+  bottom: var(--jb-gap);
+  inset-inline-start: var(--jb-gap);
+  z-index: 900;
+  margin: 0;
+  background: var(--jb-frost) !important;
+  box-shadow: var(--jb-floating) !important;
+  translate: calc(-100% - 2 * var(--jb-gap)) 0;
+  visibility: hidden;
+  transition: translate var(--jb-medium) var(--jb-ease), visibility 0s var(--jb-medium);
+}
+:root[jb-look][jb-compact][jb-peek] #sidebar-container {
+  translate: 0 0;
+  visibility: visible;
+  backdrop-filter: blur(30px) saturate(1.5);
+  transition: translate var(--jb-slow) var(--jb-spring), visibility 0s;
+}
+:root[jb-look][jb-compact] :is(#sidebar-launcher-splitter, #sidebar-splitter) {
+  display: none;
+}
+#jb-peek-edge {
+  position: fixed;
+  top: var(--jb-browser-top, 48px);
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 7px;
+  z-index: 899;
+  display: none;
+  :root[jb-compact]:not([jb-peek], [inFullscreen], [inDOMFullscreen]) & { display: block; }
+}
+
+/* ================================================================== the ribbon (on top of the canvas) */
+:root[jb-look] #nav-bar {
+  padding-block: 4px !important;
+}
+:root[jb-look]:not([jb-compact]) #sidebar-button,
+:root[jb-look] #firefox-view-button {
+  display: none !important;
+}
+:root[jb-look] #nav-bar toolbarbutton:not(.titlebar-button) > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack,
+                                                                  .toolbarbutton-text) {
+  border-radius: 8px !important;
+  transition: background-color var(--jb-fast), box-shadow var(--jb-fast), scale var(--jb-slow) var(--jb-spring);
+}
+:root[jb-look] #nav-bar toolbarbutton:not(.titlebar-button, [disabled], #urlbar-zoom-button) {
+  &:hover > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) { box-shadow: var(--jb-raised) !important; }
+  &:is(:hover:active, [open], [checked]) > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+    box-shadow: var(--jb-sunk) !important;
+  }
+  &:hover:active > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) { scale: 0.93; transition-duration: 60ms; }
+}
+/* Reload turns as it's pressed. */
+:root[jb-look] #reload-button:active > .toolbarbutton-icon { rotate: 40deg; }
+:root[jb-look] #reload-button > .toolbarbutton-icon { transition: rotate var(--jb-slow) var(--jb-spring); }
+
+/* Extension buttons (uBlock Origin's shield): the same size as the others; the badge never clipped. */
+:root[jb-look] #nav-bar .unified-extensions-item .toolbarbutton-badge-stack,
+:root[jb-look] #nav-bar toolbarbutton[badged] .toolbarbutton-badge-stack {
+  overflow: visible !important;
+}
+:root[jb-look] #nav-bar .toolbarbutton-badge {
+  margin-top: -2px !important;
+  margin-inline-end: -4px !important;
+  min-width: 14px;
+  border-radius: 5px !important;
+  box-shadow: 0 0 0 1.5px var(--jb-window) !important;
+}
+
+/* The address bar: a groove in the glass; a raised sheet once its list drops down. */
+:root[jb-look] #urlbar:not([breakout-extend]) > .urlbar-background {
+  border-radius: 10px !important;
+}
+:root[jb-look] #urlbar .urlbar-background {
+  background-color: var(--jb-groove) !important;
+  border: none !important;
+  box-shadow: var(--jb-sunk) !important;
+  backdrop-filter: none;
+  transition: background-color var(--jb-fast), box-shadow var(--jb-fast);
+}
+:root[jb-look] #urlbar:not([focused]):hover > .urlbar-background {
+  background-color: light-dark(rgba(20, 26, 44, 0.08), rgba(0, 0, 0, 0.32)) !important;
+}
+:root[jb-look] #urlbar[breakout-extend] > .urlbar-background {
+  background-color: var(--jb-panel) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--jb-floating) !important;
+}
+:root[jb-look] #urlbar[focused]:not([breakout-extend]) > .urlbar-background {
+  background-color: var(--jb-paper) !important;
+  box-shadow: var(--jb-sunk), 0 0 0 2px color-mix(in srgb, var(--jb-accent) 75%, transparent) !important;
+  outline: none !important;
+}
+
+/* The bookmarks bar: never the "place your bookmarks here" line. */
+:root[jb-look] #personal-toolbar-empty-description {
+  display: none !important;
+}
+
+/* ================================================================== small parts used all over */
+.jb-icon-button {
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  background: transparent center / 16px no-repeat;
+  -moz-context-properties: fill;
+  fill: currentColor;
+  color: var(--jb-text2);
+  transition: background-color var(--jb-fast), color var(--jb-fast), box-shadow var(--jb-fast),
+              scale var(--jb-slow) var(--jb-spring);
+
+  &:hover { background-color: var(--jb-slab-hover); box-shadow: var(--jb-raised); color: var(--jb-text); }
+  &:active { box-shadow: var(--jb-sunk); background-color: var(--jb-groove); scale: 0.93; transition-duration: 60ms; }
+  &:focus-visible { outline: 2px solid var(--jb-accent); outline-offset: -1px; }
+}
+
+.jb-button {
+  appearance: none;
+  padding: 7px 15px;
+  border: none;
+  border-radius: 9px;
+  background: var(--jb-slab);
+  box-shadow: var(--jb-raised);
+  color: var(--jb-text);
+  font: inherit;
+  transition: background-color var(--jb-fast), box-shadow var(--jb-fast), scale var(--jb-slow) var(--jb-spring);
+
+  &:hover { background: light-dark(rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.15)); }
+  &:active { box-shadow: var(--jb-sunk); scale: 0.97; transition-duration: 60ms; }
+  &:focus-visible { outline: 2px solid var(--jb-accent); outline-offset: 2px; }
+  &:disabled { opacity: 0.55; }
+  &.jb-primary { background: var(--jb-accent); color: var(--jb-on-accent); font-weight: 600; }
+  &.jb-primary:hover { background: color-mix(in srgb, var(--jb-accent) 90%, var(--jb-lit)); }
+}
+
+/* A space's icon: its symbol in glass, on a tile of the space's colour (icons.js). */
+.jb-tile-icon {
+  --size: 20px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 28%;
+  background: var(--tile);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
+              inset 0 -1.5px 1px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.28);
+  font-size: calc(var(--size) * 0.55);
+  line-height: 1;
+  transition: background-color var(--jb-medium);
+
+  & img { width: 76%; height: 76%; pointer-events: none; }
+}
+
+/* ================================================================== the sidebar */
+/* Header: logo (JBrowser's settings), clock, compact mode and collapse. It's also a handle for moving the window. */
+#jb-sidebar-header {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 5px 7px 0 8px;
+  -moz-window-dragging: drag;
+
+  & button { -moz-window-dragging: no-drag; }
+
+  & .jb-logo {
+    appearance: none;
+    border: none;
+    background: none;
+    padding: 2px;
+    display: flex;
+    transition: scale var(--jb-slow) var(--jb-spring);
+
+    &:hover { scale: 1.08; }
+    &:active { scale: 0.95; }
+    &:focus-visible { outline: 2px solid var(--jb-accent); border-radius: 8px; }
+    & img { width: 24px; height: 24px; }
+  }
+
+  & .jb-clock {
+    flex: 1;
+    text-align: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.jb-collapse { background-image: url("chrome://browser/skin/sidebar-expanded.svg"); }
+sidebar-main:not([expanded]) .jb-collapse { background-image: url("chrome://browser/skin/sidebar-collapsed.svg"); }
+.jb-compact-button { background-image: url("chrome://browser/content/jbrowser/compact.svg"); }
+.jb-gallery-button { background-image: url("chrome://browser/content/jbrowser/gallery.svg"); }
+.jb-menu-button { background-image: url("chrome://global/skin/icons/more.svg"); }
+.jb-close-button { background-image: url("chrome://global/skin/icons/close.svg"); }
+:root[jb-compact] .jb-compact-button {
+  color: var(--jb-accent);
+  background-color: var(--jb-groove);
+  box-shadow: var(--jb-sunk);
+}
+
+:root[jb-look] sidebar-main:not([expanded]) #jb-sidebar-header {
+  flex-direction: column;
+  height: auto;
+  padding: 8px 0 2px;
+  gap: 4px;
+
+  & .jb-clock, & .jb-compact-button { display: none; }
+}
+
+/* There's a newer JBrowser. */
+#jb-update {
+  order: 1;
+  margin: 4px 10px 6px;
+  min-height: 32px;
+
+  &[hidden] { display: none; }
+}
+sidebar-main:not([expanded]) #jb-update {
+  margin-inline: 8px;
+  padding: 0;
+  background-image: url("chrome://browser/skin/downloads/downloads.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 16px;
+  -moz-context-properties: fill;
+  fill: currentColor;
+
+  & span { display: none; }
+}
+
+/* Favourites: tiles above the space, the same in every space (sidebar.js). */
+#jb-favourites {
+  order: 2;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px 10px 6px;
+
+  &[hidden] { display: none; }
+  &[drop] { outline: 2px solid var(--jb-accent); outline-offset: -4px; border-radius: 12px; }
+}
+.jb-fav {
+  appearance: none;
+  position: relative;
+  height: 38px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: var(--jb-slab-hover);
+  box-shadow: var(--jb-raised);
+  display: grid;
+  place-items: center;
+  transition: background-color var(--jb-fast), box-shadow var(--jb-fast), scale var(--jb-slow) var(--jb-spring);
+
+  & img { width: 18px; height: 18px; }
+  &:hover { background: var(--jb-slab); }
+  &:active { scale: 0.94; box-shadow: var(--jb-sunk); transition-duration: 60ms; }
+  &:focus-visible { outline: 2px solid var(--jb-accent); }
+  /* A dot of light while it's open; a bar of the accent while you're on it. */
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    width: 4px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--jb-text3);
+    opacity: 0;
+    transition: width var(--jb-slow) var(--jb-spring), opacity var(--jb-fast), background-color var(--jb-fast);
+  }
+  &[open]::after { opacity: 1; }
+  &[selected] { background: var(--jb-slab); }
+  &[selected]::after { background: var(--jb-accent); width: 14px; }
+}
+sidebar-main:not([expanded]) #jb-favourites {
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline: 8px;
+}
+
+/* The space you're in: its icon and name, the Gallery and its menu, above its cards. */
+#jb-space-head {
+  order: 3;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  padding: 5px 8px 3px 13px;
+
+  & .jb-space-head-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 650;
+  }
+  & .jb-space-head-count {
+    font-weight: 400;
+    color: var(--jb-text3);
+    margin-inline-start: 7px;
+    font-variant-numeric: tabular-nums;
+  }
+  & .jb-icon-button { width: 26px; height: 26px; margin-inline-start: -6px; opacity: 0; }
+  &:is(:hover, :focus-within) .jb-icon-button { opacity: 1; }
+}
+sidebar-main:not([expanded]) #jb-space-head { display: none; }
+
+/* A site's icon, or its first letter (icons.js). */
+.jb-site-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-weight: 600;
+  color: var(--jb-text2);
+}
+
+/* The cards of the space (Firefox's vertical card list). */
+:root[jb-look] #vertical-tabs {
+  order: 4;
+  min-height: 0;
+}
+:root[jb-look] #vertical-tabs {
+  --tab-vertical-block-margin: 1px;
+  --tab-block-margin: 1px;
+}
+:root[jb-look] #vertical-tabs .tabbrowser-tab {
+  --tab-min-height: 34px;
+  --tab-block-margin: 1px;
+  padding-block: 0 !important;
+}
+:root[jb-look] #vertical-tabs .tabbrowser-tab .tab-background {
+  border-radius: 9px !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border: none !important;
+  transition: background-color var(--jb-fast), box-shadow var(--jb-medium);
+}
+:root[jb-look] #vertical-tabs .tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected]) {
+  background-color: var(--jb-slab-hover) !important;
+}
+:root[jb-look] #vertical-tabs .tabbrowser-tab .tab-background:is([selected], [multiselected]) {
+  background-color: var(--jb-slab) !important;
+  box-shadow: var(--jb-raised) !important;
+}
+:root[jb-look] #vertical-tabs .tab-label {
+  color: var(--jb-text);
+}
+:root[jb-look] #vertical-tabs .tabbrowser-tab:not([selected]) .tab-label {
+  color: var(--jb-text2);
+}
+/* A stack's cards belong together: a small rail joins them. */
+:root[jb-look] #vertical-tabs[orient="vertical"] .tabbrowser-tab[jb-in-stack] > .tab-stack::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 1px;
+  inset-block: 9px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--jb-accent);
+  opacity: 0.55;
+}
+/* Spaces keep the containers apart already: no container stripes on cards. */
+:root[jb-look] .tab-context-line,
+:root[jb-look] .tabbrowser-tab[usercontextid] .tab-background {
+  background-image: none !important;
+}
+:root[jb-look] .tabbrowser-tab[usercontextid] .tab-context-line {
+  display: none !important;
+}
+/* Firefox's pinned cards: tiles too. */
+:root[jb-look] #pinned-tabs-container .tabbrowser-tab .tab-background {
+  border-radius: 10px !important;
+  background-color: var(--jb-slab-hover) !important;
+  box-shadow: var(--jb-raised) !important;
+}
+:root[jb-look] #pinned-tabs-container .tabbrowser-tab .tab-background[selected] {
+  background-color: var(--jb-slab) !important;
+}
+:root[jb-look] #vertical-tabs-newtab-button {
+  border-radius: 9px !important;
+  color: var(--jb-text2) !important;
+}
+/* A new space's cards arrive in the list from the side you're going to. */
+:root[jb-look][jb-space-changed] #vertical-tabs .tabbrowser-tab:not([hidden]) {
+  animation: jb-from-right var(--jb-medium) var(--jb-ease);
+}
+:root[jb-look][jb-space-changed="back"] #vertical-tabs .tabbrowser-tab:not([hidden]) {
+  animation-name: jb-from-left;
+}
+@keyframes jb-from-right { from { opacity: 0; translate: 14px 0; } }
+@keyframes jb-from-left { from { opacity: 0; translate: -14px 0; } }
+
+/* Spaces, at the bottom: tiles in a tray. A raised plate slides under the one you're in (sidebar.js). */
+#jb-spaces {
+  order: 7;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin: 6px 8px 8px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--jb-groove);
+  box-shadow: var(--jb-sunk);
+}
+.jb-space-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--jb-slab);
+  box-shadow: var(--jb-raised);
+  transition: transform var(--jb-slow) var(--jb-spring);
+  pointer-events: none;
+
+  &[hidden] { display: none; }
+}
+.jb-space-button {
+  appearance: none;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--jb-text2);
+  display: grid;
+  place-items: center;
+
+  & .jb-tile-icon {
+    --size: 24px;
+    opacity: 0.72;
+    transition: scale var(--jb-slow) var(--jb-spring), opacity var(--jb-fast), background-color var(--jb-medium);
+  }
+  &:hover .jb-tile-icon { opacity: 1; scale: 1.08; }
+  &:active .jb-tile-icon { scale: 0.92; transition-duration: 60ms; }
+  &[active] .jb-tile-icon { opacity: 1; scale: 1.08; }
+  &:focus-visible { outline: 2px solid var(--jb-accent); outline-offset: -2px; }
+  &[drop] .jb-tile-icon { opacity: 1; scale: 1.28; }
+  &.jb-space-add {
+    background: url("chrome://global/skin/icons/plus.svg") center / 14px no-repeat;
+    -moz-context-properties: fill;
+    fill: currentColor;
+    &:hover { color: var(--jb-text); }
+  }
+}
+sidebar-main:not([expanded]) #jb-spaces {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  margin-inline: 6px;
+}
+
+/* ================================================================== the canvas and its cards (canvas.js) */
+:root[jb-look] #tabbrowser-tabbox {
+  margin: 0;
+  position: relative;
+}
+
+#tabbrowser-tabpanels[jb-canvas] {
+  display: grid;
+  grid-template-rows: repeat(60, minmax(0, 1fr));
+  gap: 0 var(--jb-gap);
+  padding: 1px 0 5px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;       /* the overview strip is the scroll bar */
+  background: transparent !important;
+
+  /* Pages that aren't on the canvas (other spaces') keep the size they had: nothing to lay out again. */
+  > *|*:not(.jb-card, :-moz-native-anonymous) {
+    position: absolute;
+    inset: 0;
+    grid-area: auto;
+  }
+  > .jb-parked {
+    inset: 0 auto auto 0 !important;
+    width: var(--jb-parked-width);
+    height: var(--jb-parked-height);
+  }
+
+  > .jb-card {
+    position: relative;
+    inset: auto;
+    min-width: 0;
+    min-height: 0;
+    width: auto;
+    border-radius: var(--jb-radius);
+
+    &[jb-stacked] { margin-bottom: var(--jb-gap); }
+
+    /* The card: a thick plate; the page lies in it, a little below its face. */
+    > .browserContainer {
+      min-width: 0;            /* a bar in the page mustn't push a narrow card over its neighbour */
+      padding: 0 3px 3px;
+      border-radius: var(--jb-radius) !important;
+      overflow: visible;
+      border: none !important;
+      outline: none !important;
+      background: light-dark(rgba(248, 249, 252, 0.80), rgba(62, 65, 76, 0.60)) !important;
+      box-shadow: var(--jb-raised) !important;
+      transition: background-color var(--jb-medium), box-shadow var(--jb-medium);
+    }
+    > .browserContainer > .browserStack {
+      border-radius: 9px;
+      overflow: clip;
+      background: var(--jb-paper);
+      box-shadow: 0 0 0 0.5px var(--jb-line);
+    }
+    /* The card you're using: whiter glass, a rim of the accent, further off the canvas. */
+    &.deck-selected > .browserContainer {
+      background: light-dark(rgba(255, 255, 255, 0.95), rgba(84, 88, 102, 0.74)) !important;
+      box-shadow: var(--jb-edges), 0 0 0 1.5px color-mix(in srgb, var(--jb-accent) 88%, transparent),
+                  0 2px 4px var(--jb-cast), 0 12px 24px -10px var(--jb-cast) !important;
+    }
+    &[jb-lifted] { opacity: 0.45; }
+  }
+}
+:root[jb-look][jb-material="solid"] #tabbrowser-tabpanels[jb-canvas] > .jb-card > .browserContainer {
+  background: light-dark(#f8f9fb, #33353d) !important;
+}
+:root[jb-look][jb-material="solid"] #tabbrowser-tabpanels[jb-canvas] > .jb-card.deck-selected > .browserContainer {
+  background: light-dark(#ffffff, #42454f) !important;
+}
+
+/* A video (or a page) in full screen: its card fills the screen; the others keep their places under it. */
+:root[jb-look][inDOMFullscreen] {
+  & #browser { padding: 0 !important; }
+  & #tabbrowser-tabpanels[jb-canvas] { padding: 0; }
+  & #tabbrowser-tabpanels[jb-canvas] > .jb-card.deck-selected {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    z-index: 1000;
+    border-radius: 0;
+
+    > .browserContainer { padding: 0; border-radius: 0 !important; box-shadow: none !important; background: #000 !important; }
+    > .browserContainer > .browserStack { border-radius: 0; box-shadow: none; }
+    & :is(.jb-card-header, .jb-resize, .jb-resize-stack) { display: none; }
+  }
+  & :is(.jb-strip, .jb-slot) { display: none; }
+}
+
+/* A card's header: icon, title, sound, width, close. Drag it to move the card. */
+.jb-card-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 31px;
+  flex: none;
+  padding: 0 2px 0 8px;
+  color: var(--jb-text2);
+  font-size: 0.93em;
+  user-select: none;
+  cursor: default;
+  transition: color var(--jb-fast);
+
+  .deck-selected & { color: var(--jb-text); }
+
+  & .jb-card-icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    &[noicon] { display: none; }
+  }
+  &[pending] :is(.jb-card-icon, .jb-card-title) { opacity: 0.6; }
+
+  & .jb-card-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* While the page loads, a thread of light runs along the glass above it. */
+  & .jb-card-progress {
+    position: absolute;
+    inset: auto 4px 0;
+    height: 2px;
+    border-radius: 1px;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity var(--jb-medium);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      width: 34%;
+      border-radius: 1px;
+      background: var(--jb-accent);
+    }
+  }
+  &[busy] .jb-card-progress { opacity: 1; }
+  &[busy] .jb-card-progress::before { animation: jb-run 1.15s cubic-bezier(0.5, 0.1, 0.4, 1) infinite; }
+}
+@keyframes jb-run { from { transform: translateX(-105%); } to { transform: translateX(300%); } }
+
+.jb-card-button {
+  appearance: none;
+  border: none;
+  border-radius: 7px;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.92em;
+  opacity: 0;
+  transition: background-color var(--jb-fast), color var(--jb-fast), box-shadow var(--jb-fast), opacity var(--jb-fast);
+
+  .jb-card-header:hover &, :root[jb-resizing] &.jb-card-width { opacity: 1; }
+  &:hover { background-color: var(--jb-slab-hover); box-shadow: var(--jb-raised); color: var(--jb-text); }
+  &:active { background-color: var(--jb-groove); box-shadow: var(--jb-sunk); }
+  &[hidden] { display: none; }
+
+  &.jb-card-width { font-variant-numeric: tabular-nums; }
+  &:is(.jb-card-close, .jb-card-sound) {
+    background: url("chrome://global/skin/icons/close.svg") center / 12px no-repeat;
+    -moz-context-properties: fill, fill-opacity;
+    fill: currentColor;
+  }
+  &.jb-card-close:hover { background-color: #d8443f; color: #fff; }
+  &.jb-card-sound {
+    opacity: 1;
+    background-image: url("chrome://browser/skin/tabbrowser/tab-audio-playing-small.svg");
+    background-size: 15px;
+    &[muted] { background-image: url("chrome://browser/skin/tabbrowser/tab-audio-muted-small.svg"); }
+  }
+}
+
+/* The handles: the card's right edge and the gap after it; the gap between two cards of a stack. */
+.jb-resize, .jb-resize-stack {
+  position: absolute;
+  z-index: 3;
+
+  &::after {
+    content: "";
+    position: absolute;
+    border-radius: 2px;
+    background: var(--jb-accent);
+    opacity: 0;
+    transition: opacity var(--jb-fast), scale var(--jb-slow) var(--jb-spring);
+  }
+  &:hover::after { opacity: 0.9; }
+}
+.jb-resize {
+  inset-block: 0;
+  inset-inline-end: calc(-1 * var(--jb-gap));
+  width: calc(var(--jb-gap) + 3px);
+  cursor: ew-resize;
+
+  &::after { width: 3px; height: 44px; top: calc(50% - 22px); inset-inline-end: 2.5px; scale: 1 0.4; }
+  &:hover::after { scale: 1 1; }
+}
+.jb-resize-stack {
+  display: none;
+  inset-inline: 0;
+  bottom: calc(-1 * var(--jb-gap));
+  height: calc(var(--jb-gap) + 3px);
+  cursor: ns-resize;
+
+  .jb-card[jb-stacked] > & { display: block; }
+  &::after { height: 3px; width: 44px; left: calc(50% - 22px); bottom: 2.5px; scale: 0.4 1; }
+  &:hover::after { scale: 1 1; }
+}
+:root[jb-resizing] { cursor: ew-resize !important; }
+:root[jb-resizing-stack] { cursor: ns-resize !important; }
+:root:is([jb-resizing], [jb-resizing-stack], [jb-dragging-card]) #tabbrowser-tabpanels browser { pointer-events: none; }
+
+/* The free part of the canvas: a socket for the next card. */
+.jb-slot {
+  appearance: none;
+  position: absolute;
+  inset-block: 1px 5px;
+  inset-inline-end: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--jb-radius);
+  background: var(--jb-groove);
+  box-shadow: var(--jb-sunk);
+  color: var(--jb-text3);
+  display: grid;
+  place-items: center;
+  opacity: 0.55;
+  transition: opacity var(--jb-medium), color var(--jb-medium);
+
+  &[hidden] { display: none; }
+  &:is(:hover, :focus-visible) { opacity: 1; color: var(--jb-text); }
+  &:focus-visible { outline: 2px solid var(--jb-accent); outline-offset: -2px; }
+
+  & .jb-slot-plus {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--jb-slab) url("chrome://global/skin/icons/plus.svg") center / 18px no-repeat;
+    -moz-context-properties: fill;
+    fill: currentColor;
+    box-shadow: var(--jb-raised);
+    transition: scale var(--jb-slow) var(--jb-spring), box-shadow var(--jb-fast);
+  }
+  &:hover .jb-slot-plus { scale: 1.1; }
+  &:active .jb-slot-plus { scale: 0.95; box-shadow: var(--jb-sunk); transition-duration: 60ms; }
+}
+
+/* Dragging a card: a small slab with its name follows the pointer; a mark shows where it would go. */
+.jb-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 250px;
+  height: 36px;
+  padding: 0 14px 0 11px;
+  border-radius: 10px;
+  background: var(--jb-panel);
+  box-shadow: var(--jb-floating);
+  color: var(--jb-text);
+  font: menu;
+  pointer-events: none;
+  will-change: transform;
+  animation: jb-lift var(--jb-slow) var(--jb-spring);
+  transition: opacity 140ms, scale 140ms;
+
+  & img { width: 16px; height: 16px; &:not([src]) { display: none; } }
+  & span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  &.dropped { opacity: 0; scale: 0.94; }
+}
+@keyframes jb-lift { from { opacity: 0; scale: 0.86; } }
+.jb-drop-mark {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1999;
+  border-radius: 3px;
+  background: var(--jb-accent);
+  pointer-events: none;
+  transition: transform 140ms var(--jb-ease), width 140ms var(--jb-ease), height 140ms var(--jb-ease);
+
+  &[hidden] { display: none; }
+  &[stack] {
+    border-radius: var(--jb-radius);
+    background: color-mix(in srgb, var(--jb-accent) 26%, transparent);
+    box-shadow: inset 0 0 0 2px var(--jb-accent);
+  }
+}
+:root[jb-dragging-card] { cursor: grabbing !important; }
+
+/* The overview strip under the canvas (canvas.js): the space's cards in miniature, in a groove. */
+.jb-strip {
+  position: relative;
+  flex: none;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--jb-groove);
+  box-shadow: var(--jb-sunk);
+  cursor: pointer;
+
+  &[hidden] { display: none; }
+}
+.jb-strip-cards { position: absolute; inset: 4px 3px; }
+.jb-strip-card {
+  position: absolute;
+  border-inline: 1px solid transparent;
+  background-clip: padding-box;
+  background-color: var(--jb-text3);
+  border-radius: 3px;
+  opacity: 0.5;
+
+  &[selected] { background-color: var(--jb-accent); opacity: 1; }
+}
+.jb-strip-view {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 7px;
+  background: var(--jb-slab-hover);
+  box-shadow: var(--jb-raised);
+  pointer-events: none;
+}
+
+/* Without the canvas (one card at a time), the page still lies on the glass. */
+:root[jb-look]:not([jb-canvas]) #tabbrowser-tabpanels .browserContainer {
+  border-radius: var(--jb-radius) !important;
+  overflow: clip;
+  box-shadow: 0 0 0 0.5px var(--jb-line), 0 1px 2px var(--jb-cast), 0 8px 20px -8px var(--jb-cast) !important;
+}
+
+/* ================================================================== floating panels: Lazy Toolbar, shortcuts, welcome
+ * Frosted glass over the live pages: the pages go on moving behind it, blurred. */
+/* The overlay itself must not be a stacking context (no z-index, opacity, transform): the glass in it could not blur
+ * the pages. Its children are above everything instead, over a clear sheet that takes the clicks beside them. */
+.jb-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--jb-text);
+  font: menu;
+
+  &[hidden] { display: none; }
+  &::before { content: ""; position: absolute; inset: 0; z-index: 1000; }
+  & > * { position: relative; z-index: 1000; }
+}
+.jb-lazy-panel, .jb-hotkeys-panel, .jb-welcome-panel {
+  background: var(--jb-frost);
+  backdrop-filter: blur(30px) saturate(1.6); /* past 32px, WebRender lets sharp text through at the bottom edge */
+  border-radius: 16px;
+  box-shadow: var(--jb-floating);
+  animation: jb-pop var(--jb-slow) var(--jb-spring);
+}
+@keyframes jb-pop { from { opacity: 0; scale: 0.95; translate: 0 -10px; } 45% { opacity: 1; } }
+
+.jb-lazy-panel {
+  margin-top: 13vh;
+  width: min(640px, 90vw);
+  max-height: 68vh;
+  display: flex;
+  flex-direction: column;
+}
+.jb-lazy-input-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 10px 10px 4px;
+  padding: 0 12px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--jb-groove);
+  box-shadow: var(--jb-sunk);
+
+  & .jb-tile-icon { --size: 22px; }
+}
+.jb-lazy-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--jb-text);
+  font: inherit;
+  font-size: 1.25em;
+  padding: 0;
+  &::placeholder { color: var(--jb-text3); }
+}
+.jb-lazy-results {
+  position: relative;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 4px 10px 10px;
+}
+.jb-lazy-group {
+  position: relative;
+  padding: 10px 10px 4px;
+  font-size: 0.92em;
+  color: var(--jb-text3);
+}
+/* One slab slides to the row that's chosen. */
+.jb-lazy-marker {
+  position: absolute;
+  top: 0;
+  inset-inline: 10px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--jb-slab);
+  box-shadow: var(--jb-raised);
+  transition: transform 150ms var(--jb-ease);
+  &[hidden] { display: none; }
+}
+.jb-lazy-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 9px;
+  cursor: default;
+
+  & .jb-lazy-icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    -moz-context-properties: fill;
+    fill: currentColor;
+    color: var(--jb-text2);
+    & img { width: 16px; height: 16px; }
+  }
+  & .jb-lazy-label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  & .jb-lazy-detail { color: var(--jb-text3); white-space: nowrap; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
+  &[selected] .jb-lazy-detail { color: var(--jb-text2); }
+  &[data-kind="sum"] .jb-lazy-label { font-size: 1.35em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  &[data-kind="sum"], &[data-kind="sum"] + * { user-select: text; }
+}
+
+/* The Gallery: the window clears, and every card lies on its glass. (Not a blur over the window: where the window is
+   see-through a blurred copy is too, and the sharp original shows through it.) */
+:root[jb-gallery] > body {
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.jb-overlay > .jb-gallery-back {
+  position: absolute;
+  inset: 0;
+  background: light-dark(rgba(232, 235, 241, 0.30), rgba(18, 19, 24, 0.34));
+}
+.jb-gallery-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(1400px, 94vw);
+  padding: 20px 4px 14px;
+
+  & .jb-tile-icon { --size: 30px; }
+  & .jb-gallery-title { font-size: 1.5em; font-weight: 650; flex: 1; }
+}
+.jb-gallery-filter {
+  width: 230px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: none;
+  background: var(--jb-groove);
+  box-shadow: var(--jb-sunk);
+  color: var(--jb-text);
+  font: inherit;
+  outline: none;
+  &:focus { box-shadow: var(--jb-sunk), 0 0 0 2px var(--jb-accent); }
+}
+.jb-gallery-grid {
+  flex: 1;
+  width: min(1400px, 94vw);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: grid;
+  grid-template-columns: repeat(var(--jb-tiles, auto-fill), minmax(min(250px, 100%), var(--jb-tile, 1fr)));
+  align-content: start;
+  justify-content: center;
+  gap: 16px;
+  padding: 6px 6px 32px;
+
+  &.flying { overflow: visible; }
+}
+.jb-gallery-space {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-top: 8px;
+  font-weight: 600;
+}
+.jb-gallery-empty { grid-column: 1 / -1; color: var(--jb-text2); padding: 60px; text-align: center; }
+.jb-tile {
+  appearance: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 3px;
+  border: none;
+  border-radius: 12px;
+  background: light-dark(rgba(255, 255, 255, 0.78), rgba(76, 80, 94, 0.62));
+  color: var(--jb-text);
+  font: inherit;
+  text-align: start;
+  box-shadow: var(--jb-raised);
+  transition: transform var(--jb-slow) var(--jb-spring), box-shadow var(--jb-medium);
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--jb-edges), 0 0 0 0.5px var(--jb-line), 0 2px 4px var(--jb-cast), 0 18px 30px -12px var(--jb-cast);
+  }
+  &:active { transform: translateY(-1px) scale(0.985); transition-duration: 60ms; }
+  &:is([selected], :focus-visible) {
+    outline: none;
+    box-shadow: var(--jb-edges), 0 0 0 2px var(--jb-accent), 0 10px 22px -10px var(--jb-cast);
+  }
+  &[hidden] { display: none; }
+}
+.jb-tile-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 31px;
+  padding: 0 2px 0 7px;
+  & .jb-tile-favicon { width: 16px; height: 16px; &:not([src]) { display: none; } }
+  & .jb-tile-label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  & .jb-close-button { width: 24px; height: 24px; background-size: 12px; opacity: 0; }
+  .jb-tile:is(:hover, :focus-within) & .jb-close-button { opacity: 1; }
+}
+.jb-tile-picture {
+  aspect-ratio: 16 / 10;
+  border-radius: 9px;
+  background: var(--jb-paper);
+  box-shadow: 0 0 0 0.5px var(--jb-line);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  & canvas { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  & > img { width: 36px; height: 36px; opacity: 0.85; }
+}
+
+/* The shortcut sheet. */
+.jb-hotkeys-panel {
+  margin: auto;
+  width: min(1000px, 92vw);
+  max-height: 82vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 20px 26px 22px;
+  box-sizing: border-box;
+}
+.jb-hotkeys-title { margin: 0 0 14px; font-size: 1.4em; font-weight: 650; }
+.jb-hotkeys-grid {
+  columns: 3 270px;
+  column-gap: 34px;
+
+  & section { break-inside: avoid; margin-bottom: 18px; }
+  & h3 { margin: 0 0 6px; font-size: 1em; font-weight: 650; }
+}
+.jb-hotkey {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 27px;
+  color: var(--jb-text2);
+}
+.jb-keys { white-space: nowrap; color: var(--jb-text3); }
+.jb-keys kbd {
+  display: inline-block;
+  min-width: 1.3em;
+  margin-inline: 1px;
+  padding: 1px 6px 2px;
+  border-radius: 5px;
+  background: var(--jb-slab);
+  box-shadow: var(--jb-raised);
+  color: var(--jb-text);
+  font: inherit;
+  font-size: 0.9em;
+  text-align: center;
+}
+
+/* The welcome (welcome.js). */
+#jb-welcome { justify-content: center; }
+.jb-welcome-panel {
+  width: min(640px, 92vw);
+  min-height: 430px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 34px 38px 22px;
+  border-radius: 20px;
+
+  & h1 { font-size: 2em; margin: 14px 0 8px; font-weight: 650; }
+  & h2 { font-size: 1.6em; margin: 0 0 16px; font-weight: 650; }
+  & p { color: var(--jb-text2); line-height: 1.5; margin: 0; }
+}
+.jb-welcome-body { flex: 1; }
+.jb-welcome-body[from="next"] > * { animation: jb-from-right var(--jb-slow) var(--jb-ease); }
+.jb-welcome-body[from="back"] > * { animation: jb-from-left var(--jb-slow) var(--jb-ease); }
+.jb-welcome-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 16px;
+
+  & img { width: 168px; height: 168px; animation: jb-set-down 700ms var(--jb-spring); }
+  & p { font-size: 1.12em; }
+}
+@keyframes jb-set-down { from { opacity: 0; scale: 1.18; translate: 0 -22px; } 40% { opacity: 1; } }
+.jb-welcome-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+.jb-welcome-choice {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 5px 5px 9px;
+  border: none;
+  border-radius: 13px;
+  background: var(--jb-slab-hover);
+  box-shadow: var(--jb-raised);
+  color: var(--jb-text);
+  font: inherit;
+  text-align: center;
+  transition: box-shadow var(--jb-fast), background-color var(--jb-fast);
+
+  &[selected] {
+    background: var(--jb-slab);
+    box-shadow: var(--jb-raised), 0 0 0 2px var(--jb-accent);
+  }
+}
+/* Pictures of the three materials: a window over a desktop. */
+.jb-material-preview {
+  position: relative;
+  display: block;
+  height: 86px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #2f62d0;
+
+  /* Things on the desktop, behind the window. */
+  &::after {
+    content: "";
+    position: absolute;
+    left: 16%;
+    top: 26%;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f5b72f;
+    box-shadow: 66px 16px 0 4px #e0563f;
+  }
+  /* The window. */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 14px 12px 0;
+    border-radius: 8px 8px 0 0;
+    box-shadow: inset 0 1px 0 light-dark(#fff, rgba(255, 255, 255, 0.35)), 0 0 0 0.5px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.25);
+  }
+  &.acrylic::before { background: light-dark(rgba(240, 242, 246, 0.55), rgba(28, 29, 35, 0.55)); backdrop-filter: blur(7px); }
+  &.mica::before { background: light-dark(#dfe5f3, #232a3d); }
+  &.solid::before { background: light-dark(#eceef2, #1b1c21); }
+}
+.jb-welcome-swatches { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.jb-welcome-swatch {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 9px;
+  background: var(--swatch, var(--jb-slab));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1.5px 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: scale var(--jb-slow) var(--jb-spring);
+
+  &:hover { scale: 1.1; }
+  &[selected] { outline: 2px solid var(--jb-text); outline-offset: 2px; }
+}
+.jb-welcome-item {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 11px 0;
+
+  & .jb-tile-icon { --size: 44px; }
+  & .jb-welcome-keys { font-size: 1.05em; }
+  & .jb-welcome-text { flex: 1; & strong { display: block; font-size: 1.08em; margin-bottom: 2px; } }
+}
+.jb-welcome-import { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.jb-welcome-result { margin: 10px 0 0; padding: 0; list-style: none; color: var(--jb-text2); }
+.jb-welcome-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-top: 22px;
+
+  & > :first-child { justify-self: start; }
+  & > :last-child { justify-self: end; }
+  & .jb-button { min-width: 92px; }
+}
+.jb-welcome-dots {
+  display: flex;
+  gap: 7px;
+
+  & span { width: 7px; height: 7px; border-radius: 4px; background: var(--jb-text3); }
+  & span[active] { background: var(--jb-accent); width: 20px; }
+}
+
+/* A message at the bottom of the window, with its button. */
+#jb-toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: 4px 16px;
+  border-radius: 11px;
+  background: var(--jb-panel);
+  box-shadow: var(--jb-floating);
+  color: var(--jb-text);
+  font: menu;
+  transform: translate(-50%, 24px) scale(0.96);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 140ms, transform 140ms ease-in, visibility 0s 140ms;
+
+  &:has(.jb-toast-action) { padding-inline-end: 5px; }
+  &.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition: opacity 120ms, transform var(--jb-slow) var(--jb-spring), visibility 0s;
+  }
+}
+.jb-toast-action {
+  appearance: none;
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--jb-slab);
+  box-shadow: var(--jb-raised);
+  color: var(--jb-accent);
+  font: inherit;
+  font-weight: 600;
+  &:active { box-shadow: var(--jb-sunk); }
+}
+
+/* ================================================================== Firefox's menus and panels, JBrowser-style */
+:root[jb-look] panel {
+  --panel-background-color: var(--jb-panel) !important;
+  --panel-text-color: var(--jb-text) !important;
+  --panel-border-color: var(--jb-divider) !important;
+  --panel-border-radius: 12px !important;
+}
+:root[jb-look] menupopup {
+  --menuitem-border-radius: 7px !important;
+  --panel-text-color: var(--jb-text) !important;
+}
+/* Menus: Windows' Acrylic when Windows draws it for menus (as for the window), else JBrowser's panel colour. */
+@media not (-moz-windows-mica-popups) {
+  :root[jb-look] menupopup {
+    --panel-background-color: var(--jb-panel) !important;
+    --panel-border-color: var(--jb-divider) !important;
+    --panel-border-radius: 11px !important;
+  }
+}
+:root[jb-look] menupopup :is(menuitem, menu)[_moz-menuactive]:not([disabled]) {
+  background-color: var(--jb-slab) !important;
+  box-shadow: var(--jb-raised);
+  color: var(--jb-text) !important;
+}
+/* Spaces are JBrowser's containers: "Move to space" (sidebar.js) replaces Firefox's container items. */
+:root[jb-look] :is(#context_reopenInContainer, #context_reopenInContainerSeparator) {
+  display: none !important;
+}
+
+/* A space's panel (sidebar.js): name, colours, symbols, all in one place. */
+#jb-space-editor {
+  --panel-padding: 14px;
+  color: var(--jb-text);
+
+  & .jb-editor {
+    display: grid;
+    gap: 12px;
+    width: 252px;
+    font: menu;
+  }
+  & .jb-editor-name {
+    height: 32px;
+    box-sizing: border-box;
+    padding: 0 11px;
+    border: none;
+    border-radius: 8px;
+    background: var(--jb-groove);
+    box-shadow: var(--jb-sunk);
+    color: var(--jb-text);
+    font: inherit;
+    font-weight: 600;
+    outline: none;
+    &:focus { box-shadow: var(--jb-sunk), 0 0 0 2px var(--jb-accent); }
+  }
+  & .jb-editor-colours { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
+  & .jb-editor-colour {
+    appearance: none;
+    aspect-ratio: 1;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: var(--swatch);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+    &[selected] { outline: 2px solid var(--jb-text); outline-offset: 1.5px; }
+  }
+  & .jb-editor-icons { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  & .jb-editor-icon {
+    appearance: none;
+    padding: 0;
+    border: none;
+    border-radius: 9px;
+    background: none;
+    display: grid;
+    & .jb-tile-icon { --size: 30px; opacity: 0.6; transition: opacity var(--jb-fast), scale var(--jb-slow) var(--jb-spring); }
+    &:is(:hover, [selected]) .jb-tile-icon { opacity: 1; scale: 1.08; }
+    &[selected] { outline: 2px solid var(--jb-accent); outline-offset: 1px; }
+  }
+  & .jb-editor-actions { display: flex; gap: 8px; & .jb-button { flex: 1; padding-inline: 6px; } }
+}
+
+/* Firefox's promotions in the app menu (make default browser, and the like): not in JBrowser. */
+:root[jb-look] #appMenu-proton-update-banner ~ .panel-banner-item:not([id]),
+:root[jb-look] #appMenu-mainView .panel-banner-item:not(#appMenu-proton-update-banner, [notificationid="update-available"],
+                                                        [notificationid="update-restart"]),
+:root[jb-look] #appMenu-mainView messaging-system-message,
+:root[jb-look] #PanelUI-menu-button-message-container,
+:root[jb-look] #appMenu-report-broken-site-button {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion) {
+  :root[jb-look] {
+    --jb-fast: 0ms;
+    --jb-medium: 0ms;
+    --jb-slow: 0ms;
+  }
+  .jb-lazy-panel, .jb-hotkeys-panel, .jb-welcome-panel, .jb-welcome-body > *, .jb-welcome-intro img, .jb-drag-ghost,
+  #vertical-tabs .tabbrowser-tab {
+    animation: none !important;
+  }
+  .jb-card-header[busy] .jb-card-progress::before { animation-duration: 4s; }
+  .jb-lazy-marker, .jb-drop-mark, #jb-toast { transition: none !important; }
+}

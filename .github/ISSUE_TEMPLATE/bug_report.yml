@@ -9,8 +9,8 @@ body:
     id: version
     attributes:
       label: JBrowser version
-      description: Settings → About
-      placeholder: "e.g. 1.5.0"
+      description: At the top of Settings › JBrowser
+      placeholder: "3.0.0"
     validations:
       required: true
   - type: input
@@ -32,9 +32,15 @@ body:
         1. Open …
         2. Click …
         3. See …
+  - type: checkboxes
+    id: firefox
+    attributes:
+      label: Firefox
+      options:
+        - label: It happens in Firefox too
   - type: textarea
     id: log
     attributes:
-      label: Log (optional)
-      description: The last lines of %APPDATA%\JBrowser\Logs\jbrowser.log. Remove anything private first.
+      label: Technical details (optional)
+      description: Type about:support in the address bar and choose "Copy text to clipboard". Remove anything private first.
       render: text

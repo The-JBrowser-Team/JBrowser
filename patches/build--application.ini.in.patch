@@ -1,0 +1,10 @@
+--- a/build/application.ini.in
++++ b/build/application.ini.in
+@@ -52,5 +52,6 @@
+ 
+ #if MOZ_UPDATER
+ [AppUpdate]
+-URL=https://@MOZ_APPUPDATE_HOST@/update/6/%PRODUCT%/%VERSION%/%BUILD_ID%/%BUILD_TARGET%/%LOCALE%/%CHANNEL%/%OS_VERSION%/%SYSTEM_CAPABILITIES%/%DISTRIBUTION%/%DISTRIBUTION_VERSION%/update.xml
++; JBrowser: its own update feed (one static file per channel and platform), never Mozilla's server.
++URL=https://jbrowser.app/update/3/%CHANNEL%/%BUILD_TARGET%/update.xml
+ #endif

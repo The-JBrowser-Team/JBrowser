@@ -1,11 +1,9 @@
 ---
-title: Commands reference
-nav_title: Commands
-description: Every command ID, title and shortcut, generated from ui/actions.py.
+title: Commands
+description: Every JBrowser command, with its shortcut.
 ---
 
-Every command registered in this version, grouped by category. How commands work is explained in
-[commands and shortcuts](../architecture/commands.md). *Hidden* commands only run from their shortcut, not from the
-Lazy Toolbar.
+Type a command's name in the [Lazy Toolbar](../guide/lazy-toolbar.md). Firefox's own shortcuts work too;
+<kbd>Ctrl</kbd> <kbd>/</kbd> shows the most useful ones.
 
 [[generated]]
